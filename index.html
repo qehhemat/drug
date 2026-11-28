@@ -54,19 +54,29 @@ nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
 .est>div:first-child{flex:1;min-width:0}
 .tot{font-size:20px;font-weight:800;text-align:right;padding-top:10px}
 textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--tx);font:inherit;font-size:16px;line-height:1.4;margin-top:4px}
-.ft{white-space:pre-wrap;font-size:15px;margin:10px 0 0}
+.ft{font-size:15px;margin:8px 0 0}
+.ft .sub{color:var(--mu);font-size:14px;margin-bottom:4px}
+.ft h4{margin:14px 0 4px;font-size:14px;color:var(--ac)}
+.ft ul{margin:4px 0;padding-left:20px}.ft li{margin:3px 0}
+.ft .kv{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd)}
+.ft .kv b{color:var(--mu);font-weight:600;font-size:13px}
+.ft .ln2{padding:5px 0 5px 10px;border-left:3px solid var(--ab);margin:4px 0}
+.ib{width:38px;height:38px;border-radius:50%;background:var(--ab);color:var(--ac);display:grid;place-items:center;flex:none}
+#cs{position:fixed;inset:0;background:var(--bg);z-index:15;overflow-y:auto;padding-top:env(safe-area-inset-top,0px)}
+.cp{max-width:680px;margin:0 auto;padding:12px 14px calc(28px + env(safe-area-inset-bottom,0px))}
+.cp input[type=search]{margin:10px 0 4px}
 #fq{flex:1}
 .body .pill{margin-right:8px}
 </style></head><body>
 <header>
-<div class="row"><h1>Drug Cost Checker</h1><button class="pill" id="addb">+ Drug</button></div>
+<div class="row"><h1>Drug Cost Checker</h1><div class="row" style="gap:8px"><button class="pill" id="addb">+ Drug</button><button class="ib" id="cbtn" aria-label="Contacts"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="pointer-events:none"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></button></div></div>
 <input id="q" type="search" placeholder="Search drug or funding" autocomplete="off">
 <div class="chips" id="chips"></div>
 </header>
 <main>
 <section id="v1"><div id="list"></div>
 <p class="mu sm">Costs are example estimates from the September 2026 list. Edits are saved on this device only.</p>
-<button class="pill d" id="rst">Reset all to September 2026 list</button></section>
+</section>
 <section id="v2" hidden>
 <div class="box">
 <label>Drug<select id="cd"></select></label>
@@ -86,10 +96,11 @@ textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:1
 <div class="chips" id="fc"></div>
 <div id="fl" style="margin:10px 0"></div>
 <p class="mu sm">Reference notes from the September 2026 funding list. Tap Edit on any entry to change the text. Edits are saved on this device only.</p>
-<button class="pill d" id="frst">Reset funding to September 2026 info</button>
+
 </section>
 </main>
 <nav><button data-v="v1" class="on">Drugs</button><button data-v="v2">Calculator<span id="cnt" hidden></span></button><button data-v="v3">Funding</button></nav>
+<div id="cs" hidden><div class="cp"><div class="row"><h2 style="margin:0">Contacts</h2><div class="row" style="gap:8px"><button class="pill" id="addc">+ Contact</button><button class="pill o" id="xc">Close</button></div></div><input id="cq2" type="search" placeholder="Search name or extension" autocomplete="off"><div id="cl"></div></div></div>
 <div id="sheet" hidden><div id="pn"></div></div>
 <script>
 const U=(l,c)=>({l,c,t:'u'}),R=(l,c)=>({l,c,t:'r'});
@@ -242,6 +253,10 @@ document.addEventListener('click',e=>{
  if(ds.fg!==undefined){fg=ds.fg;fchips();rfn();return}
  if(ds.fo){fo=fo===ds.fo?null:ds.fo;rfn();return}
  if(ds.fe){fedit(ds.fe);return}
+ if(t.id==='cbtn'){$('#cs').hidden=false;rcl();return}
+ if(t.id==='xc'){$('#cs').hidden=true;return}
+ if(t.id==='addc'){cedit();return}
+ if(ds.ce){cedit(ds.ce);return}
  if(t.id==='addf'){fedit();return}
  if(t.id==='frst'){t.dataset.id='frst';arm(t,'Tap again to confirm reset',()=>{F=fseed();sv('dcl_f1',F);fo=null;fchips();rfn();t.textContent='Reset funding to September 2026 info'});return}
  if(ds.c){const[id,j]=ds.c.split('|');$('#cd').value=id;ri();$('#ci').value=j;ru();document.querySelector('nav [data-v="v2"]').click();return}
@@ -252,6 +267,8 @@ document.addEventListener('click',e=>{
  if(t.id==='rst'){t.dataset.id='rst';arm(t,'Tap again to confirm reset',()=>{D=seed();sv('dcl_v1',D);open=null;rl();rc();t.textContent='Reset all to September 2026 list'});return}
  if(t.closest('#pn')){
   if(ds.fs){fsave();return}
+  if(ds.cs){csave();return}
+  if(ds.cd){t.dataset.id='cdel';arm(t,'Tap again to delete',()=>{C=C.filter(c=>c.id!==W.id);sv('dcl_c1',C);$('#sheet').hidden=true;rcl()});return}
   if(ds.fd){t.dataset.id='fdel';arm(t,'Tap again to delete',()=>{F=F.filter(f=>f.id!==W.id);sv('dcl_f1',F);fo=null;$('#sheet').hidden=true;fchips();rfn()});return}
   if(ds.dx!==undefined){W.i.splice(+ds.dx,1);rs()}
   else if(ds.a){W.i.push({l:'',c:0,t:'u'});rs()}
@@ -421,7 +438,7 @@ function fchips(){$('#fc').innerHTML=['all',...groups()].map(x=>`<button data-fg
 function rfn(){
  const q=$('#fq').value.trim().toLowerCase();
  const L=F.filter(f=>(fg==='all'||f.g===fg)&&(!q||(f.g+' '+f.n+' '+f.t).toLowerCase().includes(q)));
- $('#fl').innerHTML=L.length?L.map(f=>{const o=fo===f.id;return `<div class="card"><button class="top" data-fo="${f.id}"><div><b>${esc(f.n)}</b><span class="tag">${esc(f.g)}</span></div><span class="mu">${o?'▾':'▸'}</span></button>`+(o?`<div class="body"><p class="ft">${esc(f.t)}</p><button class="pill o" data-fe="${f.id}">Edit</button></div>`:'')+`</div>`}).join(''):'<p class="mu">No funding info found. Add one with the + Info button.</p>';
+ $('#fl').innerHTML=L.length?L.map(f=>{const o=fo===f.id;return `<div class="card"><button class="top" data-fo="${f.id}"><div><b>${esc(f.n)}</b><span class="tag">${esc(f.g)}</span></div><span class="mu">${o?'▾':'▸'}</span></button>`+(o?`<div class="body"><div class="ft">${fmt(f.t)}</div><button class="pill o" data-fe="${f.id}">Edit</button></div>`:'')+`</div>`}).join(''):'<p class="mu">No funding info found. Add one with the + Info button.</p>';
 }
 function fedit(id){
  W=id?{...F.find(f=>f.id===id)}:{id:'f'+Date.now(),g:fg==='all'?'':fg,n:'',t:''};isNew=!id;
@@ -438,5 +455,54 @@ function fsave(){
  const k=F.findIndex(f=>f.id===W.id);if(k>=0)F[k]=W;else F.push(W);
  sv('dcl_f1',F);fo=W.id;fg='all';$('#sheet').hidden=true;fchips();rfn();
 }
-chips();rl();rc();re();fchips();rfn();$('#fq').addEventListener('input',rfn);
+function fmt(t){
+ let h='',ul=false;
+ const cl=()=>{if(ul){h+='</ul>';ul=false}};
+ t.split('\n').forEach((raw,i)=>{
+  const s=raw.trim();if(!s)return;
+  if(s[0]==='•'){if(!ul){h+='<ul>';ul=true}h+='<li>'+esc(s.slice(1).trim())+'</li>';return}
+  cl();
+  if(/[\u4e00-\u9fff]/.test(s)&&s.length<40&&i<2){h+='<div class="sub">'+esc(s)+'</div>';return}
+  if(s.slice(-1)===':'){h+='<h4>'+esc(s.slice(0,-1))+'</h4>';return}
+  s.replace(/St\. /g,'St.§').replace(/([a-z0-9)])\.\s+(?=[A-Z])/g,'$1.\n').split('\n').forEach(p=>{
+   p=p.replace(/§/g,' ').trim();if(!p)return;
+   const m=p.match(/^([^:;]{2,32}?):\s+(.+)$/);
+   if(m)h+='<div class="kv"><b>'+esc(m[1])+'</b><span>'+m[2].split('; ').map(esc).join('<br>')+'</span></div>';
+   else h+=p.split('; ').map(x=>'<div class="ln2">'+esc(x)+'</div>').join('');
+  });
+ });
+ cl();return h;
+}
+const CSEED=[
+["Dr S.M. Lau","2343","Doctors"],["Dr K. Hui","2355","Doctors"],["Dr S. Wu","2047","Doctors"],["Dr P.L. Yip","2006","Doctors"],["Dr C.P. Lam","2056","Doctors"],["Dr W.P. Lau","7790","Doctors"],["Dr Amy Tsai","2866","Doctors"],["Dr Jamie Lee","7780","Doctors"],["Dr Y. Cheng","2033","Doctors"],["Dr H.Y. Man","7535","Doctors"],["Dr R.H.Y. Chan","4853","Doctors"],["Dr S.P. Chan","2365","Doctors"],["Dr K.L. Chan","7480","Doctors"],["Dr Maggie Lam","1295","Doctors"],["Dr L.Y. Li","1299","Doctors"],
+["NC S.K. Fong","1281/1321","Nursing & clinic"],["WM Lok Lam","5025/7858","Nursing & clinic"],["Hei Man","4505","Nursing & clinic"],["Haemat OPD","4683","Nursing & clinic"],["Apheresis","4518","Wards & services"],["Nick","4047","Nursing & clinic"],
+["NC Justine","1495","Nursing & clinic"],["G11","5024","Wards & services"],["R10","6100","Wards & services"],["RESP","7277","Wards & services"],["BLK R Admission","5326","Wards & services"],["SMS Blood","5855","Wards & services"],["Pharmacist","4681/6428","Nursing & clinic"],["Haemat lab (ANC)","6775","Wards & services"],["CHEM Lab (L/RFT)","6773","Wards & services"],["CG Study","6786","Wards & services"],["R9A","5415","Wards & services"],["E&M","7139","Wards & services"],["NEATS","8948","Wards & services"],["QEH IT","8065","Wards & services"],["IPMOE Drugs","6198/6208","Wards & services"],["紅十字會房","4195","Wards & services"]];
+const cseed=()=>CSEED.map((s,i)=>({id:'c'+i,n:s[0],e:s[1],g:s[2],o:''}));
+let C=ld('dcl_c1',null);if(!Array.isArray(C))C=cseed();
+if(!ld('dcl_c1m',0)){const mv={'NC Justine':'Nursing & clinic','Pharmacist':'Nursing & clinic','Apheresis':'Wards & services'};C.forEach(c=>{if(mv[c.n])c.g=mv[c.n]});sv('dcl_c1',C);sv('dcl_c1m',1)}
+if(!ld('dcl_c1n',0)){[['G11','5024'],['R10','6100']].forEach(([n,e],i)=>{if(!C.some(c=>c.n===n))C.push({id:'cn'+i,n,e,g:'Wards & services',o:''})});sv('dcl_c1',C);sv('dcl_c1n',1)}
+if(!ld('dcl_c1o',0)){const mv=C.filter(c=>c.n==='G11'||c.n==='R10');C=C.filter(c=>!mv.includes(c));let i=C.findIndex(c=>c.g==='Wards & services');if(i<0)i=C.length;C.splice(i,0,...mv);sv('dcl_c1',C);sv('dcl_c1o',1)}
+function rcl(){
+ const q=$('#cq2').value.trim().toLowerCase();
+ const L=C.filter(c=>!q||(c.n+' '+c.e+' '+c.g+' '+c.o).toLowerCase().includes(q));
+ const gs=[...new Set(C.map(c=>c.g))];
+ $('#cl').innerHTML=L.length?gs.map(g=>{const r=L.filter(c=>c.g===g);return r.length?`<h3>${esc(g)}</h3><div class="card" style="padding:0 14px">${r.map(c=>`<div class="ln"><div><b>${esc(c.n)}</b>${c.o?`<div class="mu sm">${esc(c.o)}</div>`:''}</div><div class="pr">${esc(c.e)}</div><button class="sm-b" data-ce="${c.id}">Edit</button></div>`).join('')}</div>`:''}).join(''):'<p class="mu">No contacts match. Add one with the + Contact button.</p>';
+}
+function cedit(id){
+ W=id?{...C.find(c=>c.id===id)}:{id:'c'+Date.now(),n:'',e:'',g:'',o:''};isNew=!id;
+ $('#pn').innerHTML=`<h2>${isNew?'Add contact':'Edit contact'}</h2>
+<label>Name<input data-k="n" value="${esc(W.n)}"></label>
+<label>DECT / extension (use / between two numbers)<input data-k="e" inputmode="tel" value="${esc(W.e)}"></label>
+<label>Group<input data-k="g" list="cg" value="${esc(W.g)}" placeholder="e.g. Doctors"></label><datalist id="cg">${[...new Set(C.map(c=>c.g))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+<label>Note (optional)<input data-k="o" value="${esc(W.o)}"></label>
+<div class="acts"><button class="pill" data-cs="1">Save</button><button class="pill o" data-z="1">Cancel</button>${isNew?'':'<button class="pill d" data-cd="1">Delete</button>'}</div>`;
+ $('#sheet').hidden=false;
+}
+function csave(){
+ if(!W.n.trim()){document.querySelector('#pn [data-k="n"]').focus();return}
+ W.n=W.n.trim();W.g=W.g.trim()||'Other';
+ const k=C.findIndex(c=>c.id===W.id);if(k>=0)C[k]=W;else C.push(W);
+ sv('dcl_c1',C);$('#sheet').hidden=true;rcl();
+}
+chips();rl();rc();re();fchips();rfn();rcl();$('#fq').addEventListener('input',rfn);$('#cq2').addEventListener('input',rcl);
 </script></body></html>
