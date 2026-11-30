@@ -39,4 +39,513 @@ button{cursor:pointer;border:0;background:none}
 label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
 label input,label select{margin-top:4px;color:var(--tx)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.box{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:4
+.box{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:4px 14px 14px;margin-bottom:12px}
+.res{font-size:34px;font-weight:800;color:var(--ac);font-variant-numeric:tabular-nums;margin:12px 0 2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--cd);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:9}
+nav button{flex:1;padding:14px 0;font-weight:600;color:var(--mu)}
+nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
+#cnt{background:var(--ac);color:#fff;border-radius:999px;font-size:12px;padding:1px 7px;margin-left:4px}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end}
+#pn{background:var(--bg);width:100%;max-height:92%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px));max-width:680px;margin:0 auto}
+.er{display:grid;grid-template-columns:1fr 92px 74px 34px;gap:6px;margin-bottom:6px}
+.er button{color:var(--rd);font-size:18px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.est{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}
+.est>div:first-child{flex:1;min-width:0}
+.tot{font-size:20px;font-weight:800;text-align:right;padding-top:10px}
+textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--tx);font:inherit;font-size:16px;line-height:1.4;margin-top:4px}
+.ft{font-size:15px;margin:8px 0 0}
+.ft .sub{color:var(--mu);font-size:14px;margin-bottom:4px}
+.ft h4{margin:14px 0 4px;font-size:14px;color:var(--ac)}
+.ft ul{margin:4px 0;padding-left:20px}.ft li{margin:3px 0}
+.ft .kv{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd)}
+.ft .kv b{color:var(--mu);font-weight:600;font-size:13px}
+.ft .ln2{padding:5px 0 5px 10px;border-left:3px solid var(--ab);margin:4px 0}
+.ib{width:38px;height:38px;border-radius:50%;background:var(--ab);color:var(--ac);display:grid;place-items:center;flex:none}
+#cs{position:fixed;inset:0;background:var(--bg);z-index:15;overflow-y:auto;padding-top:env(safe-area-inset-top,0px)}
+.cp{max-width:680px;margin:0 auto;padding:12px 14px calc(28px + env(safe-area-inset-bottom,0px))}
+.cp input[type=search]{margin:10px 0 4px}
+#lg{position:fixed;inset:0;background:var(--bg);z-index:30;overflow-y:auto}
+#tt{position:fixed;left:14px;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:12px;z-index:40;font-size:14px}
+#fq{flex:1}
+.body .pill{margin-right:8px}
+</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head><body>
+<header>
+<div class="row"><h1>Drug Cost Checker</h1><div class="row" style="gap:8px"><button class="pill" id="addb">+ Drug</button><button class="ib" id="cbtn" aria-label="Contacts"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="pointer-events:none"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></button></div></div>
+<input id="q" type="search" placeholder="Search drug or funding" autocomplete="off">
+<div class="chips" id="chips"></div>
+</header>
+<main>
+<section id="v1"><div id="list"></div>
+<p class="mu sm">Costs are example estimates from the September 2026 list.</p>
+<p class="mu sm" id="st"></p>
+</section>
+<section id="v2" hidden>
+<div class="box">
+<label>Drug<select id="cd"></select></label>
+<label>Price item<select id="ci"></select></label>
+<label>Price ($), adjust if needed<input id="cp" type="number" inputmode="decimal"></label>
+<div id="uf"><div class="g2"><label>Units per dose<input id="cq" type="number" inputmode="decimal" value="1"></label><label>Doses per day<input id="cn" type="number" inputmode="decimal" value="1"></label></div>
+<label>Days (or number of doses for IV/SC)<input id="cy" type="number" inputmode="decimal" value="30"></label></div>
+<div id="rf" hidden><label>Multiples (cycles or doses)<input id="cm" type="number" inputmode="decimal" value="1"></label></div>
+<div class="res" id="res">$0</div><div class="mu sm" id="bk"></div>
+<div class="acts"><button class="pill" id="adde">Add to estimate</button></div>
+</div>
+<div class="box"><h3>Estimate</h3><div id="el"></div><div class="tot" id="et"></div>
+<div class="acts"><button class="pill d" id="clr">Clear estimate</button></div></div>
+</section>
+<section id="v3" hidden>
+<div class="row"><input id="fq" type="search" placeholder="Search funding or drug" autocomplete="off"><button class="pill" id="addf">+ Info</button></div>
+<div class="chips" id="fc"></div>
+<div id="fl" style="margin:10px 0"></div>
+<p class="mu sm">Reference notes from the September 2026 funding list. Tap Edit on any entry to change the text.</p>
+
+</section>
+</main>
+<nav><button data-v="v1" class="on">Drugs</button><button data-v="v2">Calculator<span id="cnt" hidden></span></button><button data-v="v3">Funding</button></nav>
+<div id="tt" hidden></div>
+<div id="cs" hidden><div class="cp"><div class="row"><h2 style="margin:0">Contacts</h2><div class="row" style="gap:8px"><button class="pill" id="addc">+ Contact</button><button class="pill o" id="xc">Close</button></div></div><input id="cq2" type="search" placeholder="Search name or extension" autocomplete="off"><div id="cl"></div></div></div>
+<div id="sheet" hidden><div id="pn"></div></div>
+<script>
+const U=(l,c)=>({l,c,t:'u'}),R=(l,c)=>({l,c,t:'r'});
+const P=(mg,k,s)=>mg.map(m=>R(m+'mg '+s,Math.round(m*k)));
+const SEED=[
+["Acalabrutinib","po","SF, capping, HK Phar Care Fund",[U("100mg/cap",620),R("100mg daily x 28 days",17360),R("100mg BD x 28 days",34720)]],
+["Asciminib","po","CCF, capping",[U("40mg/tab",400),R("40mg BD / 80mg daily x 30 days",24000),R("200mg BD x 30 days",120000)]],
+["Azacitidine (sc)","sc","SF (with venetoclax)",[U("100mg/vial",184),R("D1-D5: 100mg x 5 doses",920),R("D1-D7: 100mg x 7 doses",1288)]],
+["Azacitidine (po)","po","SF, capping",[U("200mg/tab",2072),U("300mg/tab",2072),R("D1-14: 200mg x 14 days",29008),R("D1-14: 300mg x 14 days",29008)]],
+["Belantamab","iv","SJS, HKHCA (eye)",[U("100mg/vial (new price)",75137),R("D1 dose",75137)],"Price updated from $63,413"],
+["Belumosudil","po","SF, capping",[U("200mg/tab",1463),R("200mg x 30 days",43890)]],
+["Bendamustine","iv","CCF (with obin)",[U("100mg/vial",772),R("D1: 200mg",1544),R("D1-D2: 100mg x 2 doses",1544),R("D1-D2: 200mg x 2 doses",3088)]],
+["Blinatumomab","iv","",[U("35mcg/vial",9999),R("#1 D1-28 (25 vials)",249975),R("#2 D1-28 (28 vials)",279972)]],
+["Bortezomib","sc","SF",[U("3.5mg/vial",948),R("D1, 8, 15, 22: 3.5mg x 4 doses",3792)]],
+["Brentuximab","iv","SF, capping",[U("50mg/vial",24907),R("D1: 100mg",49814),R("D1, D15: 50mg x 2 doses",49814),R("D1, D15: 100mg x 2 doses",99628)]],
+["Carfilzomib","iv","SF, capping",[U("30mg/vial",2408),...P([30,60,90,120],2408/30,"per dose")],"Schedule: D1,2,8,9,15,16 (x6) or D1,2,15,16 (x4). Use Multiples in the calculator."],
+["Daratumumab","iv","SF (with len/bortezomib), SJS, capping",[U("IV 100mg/vial",3250),U("IV 400mg/vial",13000),U("SC 1800mg/vial",32500),...P([400,800,900,1000,1100],32.5,"per dose")],"#1-2: D1,8,15,22 (x4); #3-6: D1,15 (x2)."],
+["Decitabine","iv","",[U("50mg/vial",5580),R("D1-D5: 50mg x 5 doses",27900),R("D1-D10: 50mg x 10 doses",55800)]],
+["Deferasirox","po","LST",[U("90mg/tab",67),U("360mg/tab",265)]],
+["Deferiprone","po","SJS",[U("1000mg/tab",36),R("2000mg x 30 days",2160),R("3000mg x 30 days",3240)]],
+["Denosumab","sc","SJS, HKACS",[U("Xgeva 70mg/ml (1.7ml)",4120),U("Prolia 60mg/ml",2768)]],
+["Elranatamab","sc","CCF, SJS, capping",[U("40mg/ml (1.1ml)",10000),U("40mg/ml (1.9ml)",15334),R("Wk1 D1: 12mg",10000),R("Wk1 D4: 32mg",10000),R("Wk2-4 (D8, 15, 22): 76mg per dose",15334)]],
+["Eltrombopag","po","SF, SJS (SAA), capping",[U("25mg/tab",313),R("25mg x 30 days",9390),R("50mg x 30 days",18780),R("75mg x 30 days",28170)]],
+["Gemtuzumab ozogamicin","iv","CCF",[U("4.5mg/vial",41986)]],
+["Gilteritinib","po","SF, capping",[U("40mg/tab",892),R("120mg x 30 days",80280)]],
+["Glofitamab","iv","CCF (with obin), SJS",[U("2.5mg/vial",2709),U("10mg/vial",11224),R("Cycle 1 total (obin 1000mg + glofit 2.5mg + 10mg)",47533),R("Cycle 2-12: glofit 30mg D1 (per cycle)",33672),R("Total #1-12",417925)]],
+["Ibrutinib","po","SF, CCF, SJS, capping",[U("140mg/tab",523),R("140mg x 30 days",15690),R("420mg x 30 days",47070)]],
+["Inotuzumab","iv","SF",[U("1mg/vial",50005),R("2mg dose",100010)]],
+["Iptacopan","po","",[U("200mg/cap",2535),R("200mg BD x 30 days",152100)]],
+["Isatuximab","iv","SF, capping",[U("100mg",2532),U("500mg",12660),...P([400,500,600,700],25.32,"per dose")],"#1: D1,8,15,22 (x4); #2 onwards: D1,15 (x2)."],
+["Ixazomib","po","SF (with len), SJS, capping",[U("2.3/3/4mg/cap",10667),R("D1, 8, 15: 2.3/3/4mg (3 doses)",32001)]],
+["Lenalidomide","po","SF (+/- R / bortezomib), capping",[U("5/10/15/25mg/cap",594),U("20mg (10mg x 2)",1188),R("D1-D21: 5/10/15/25mg x 21 days",12474),R("D1-D21: 20mg x 21 days",24948)]],
+["Letermovir","po","SF",[U("240mg/tab",1426),R("480mg x 30 days",85560)]],
+["Luspatercept","sc","SF, capping",[U("25mg",5956),R("50mg dose",11912),R("75mg dose",17868)]],
+["Midostaurin","po","SF, capping",[U("25mg/cap (new price)",704),R("D8-21: 50mg BD x 14 days",39424),R("D1-28: 50mg BD x 28 days",78848)],"Price updated from $698"],
+["Momelotinib","po","SF, capping",[U("100mg/tab",948),U("150mg/tab",945),U("200mg/tab",949),R("100mg x 30 days",28440),R("150mg x 30 days",28350),R("200mg x 30 days",28470)]],
+["Nilotinib","po","SF, SJS",[U("150mg/tab",174),U("200mg/tab",223),R("200mg BD x 30 days (as listed)",10380),R("300mg BD x 30 days",20880),R("400mg BD x 30 days",26760)]],
+["Nivolumab","iv","CCF, HKACS, SJS",[U("10mg/ml (4ml)",3492),U("10mg/ml (10ml)",8730),R("180mg per dose",15714),R("240mg per dose",20952),R("480mg per dose",41904)],"D1 only, or D1 and D15 (x2)."],
+["Obinutuzumab","iv","SF, SJS",[U("1000mg (new price)",33600),R("#1 D1,2,8,15: 1000mg x 3 doses",100800),R("#2-6 D1: 1000mg x 5 cycles",168000)],"Price updated from $33,516"],
+["Osimertinib","po","SF, SJS, capping",[U("40mg/tab",1197),U("80mg/tab",1197),R("40mg x 30 days",35910),R("80mg x 30 days",35910)]],
+["Pembrolizumab","iv","SF, CCF, HKACS",[U("25mg/ml (4ml)",19800),R("100mg dose",19800),R("101-200mg dose",39600)]],
+["Plerixafor","sc","SF",[U("20mg/ml (1.2ml)",56700),R("2 vials",113400)]],
+["Polatuzumab","iv","SF (with R +/- Benda), capping",[U("30mg/vial (new price)",11542),R("60mg dose",23084),R("90mg dose",34626)],"Price updated from $11,250"],
+["Pomalidomide","po","SF, capping",[U("1/2/3/4mg/tab",1905),R("D1-D21: 2mg/4mg x 21 days",40005)]],
+["Posaconazole","po","",[U("105ml/bottle",2380),R("200mg tds x 28 days",9520)]],
+["Ponatinib","po","SF, SJS",[U("15mg/tab",417),U("45mg/tab",884),R("45mg x 30 days",26520)]],
+["Rituximab (iv)","iv","SF (Mabthera / Rixathon)",[U("Mabthera 100mg/vial",3750),U("Mabthera 500mg/vial",18850),U("Rixathon 100mg/vial",240),U("Rixathon 500mg/vial",1030),R("Mabthera 500mg per cycle",18850),R("Mabthera 600mg per cycle",22600),R("Mabthera 700mg per cycle",26350),R("Mabthera 800mg per cycle",30100),R("Mabthera 900mg per cycle",33850),R("Rixathon 500mg per cycle",1030),R("Rixathon 600mg per cycle",1270),R("Rixathon 700mg per cycle",1510),R("Rixathon 800mg per cycle",1570),R("Rixathon 900mg per cycle",1990)],"The list shows 6-cycle totals. Set Multiples to 6."],
+["Rituximab (sc)","sc","SF",[U("1400mg",19882),R("6 cycles",119292)]],
+["Romiplostim","sc","",[U("250mcg",6077)]],
+["Ruxolitinib","po","SF, SJS, capping",[U("5mg/tab",344),U("15mg/tab",595),U("20mg/tab",596),R("5mg BD x 30 days",20640),R("10mg BD x 30 days",41280),R("15mg BD x 30 days",35580),R("20mg BD x 30 days",35700),R("25mg BD x 30 days",56340)]],
+["Selinexor","po","CCF, capping",[U("20mg/tab",1561),R("80mg BD x 30 days",374640)]],
+["Siltuximab","iv","SF, capping",[U("100mg/vial",4445),...P([500,600,700,800,900],44.45,"dose")]],
+["Talquetamab","sc","",[U("3mg/1.5ml vial",5358),U("40mg/1ml vial",40988)]],
+["Tazemetostat","po","",[U("200mg/tab",150),R("800mg BD x 30 days",36000)]],
+["Teclistamab","sc","SJS",[U("30mg/3ml",7802),U("153mg/1.7ml",39794)]],
+["Temozolomide","po","",[U("20mg/cap",44),U("100mg/cap",106),R("140mg x 5 days",970)]],
+["Thiotepa","iv","",[U("15mg/vial",2575),U("100mg/vial (new price)",13008),R("30mg dose",5150),R("100mg dose",13008)],"Price updated from $12,954"],
+["Tocilizumab","sc","",[U("162mg/0.9ml",2537)]],
+["Topotecan","iv","",[U("4mg/vial (new price)",525),R("4mg x 3 doses",1577),R("4mg x 5 doses",2625)],"Price updated from $455"],
+["Venetoclax","po","SF (+ Aza / R), capping, HK Pharmaceutical Care Foundation pharmacy",[U("10mg/tab",60),U("50mg/tab",293),U("100mg/tab",450),R("D1-14: 100mg x 14 days",6300),R("D1-21: 100mg x 21 days",9450),R("D1-28: 100mg x 28 days",12600),R("Ramp-up 10/20/50/70mg x 25 (+ posaconazole $10,080)",20380),R("Ramp-up 10/20/50/100mg x 25",11722)]],
+["Zanubrutinib","po","SF, CCF, capping",[U("80mg/cap",250),R("160mg BD x 30 days",30000),R("320mg daily x 30 days",30000)]]
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fm=n=>'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const ld=(k,d)=>{if(LIVE&&PATH[k])return d;try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+/* ===== FIREBASE SETTINGS: paste your own values from the Firebase console ===== */
+const FB={
+ apiKey:"PASTE_API_KEY",
+ authDomain:"PASTE_PROJECT_ID.firebaseapp.com",
+ databaseURL:"PASTE_DATABASE_URL",
+ projectId:"PASTE_PROJECT_ID",
+ appId:"PASTE_APP_ID"
+};
+/* ================================================================================ */
+const LIVE=typeof firebase!=='undefined'&&!/^PASTE/.test(FB.apiKey);
+const PATH={dcl_v1:'drugs',dcl_f1:'funding',dcl_c1:'contacts'};
+const ready={};let DB=null;
+function toast(m){const t=$('#tt');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},5000)}
+const sv=(k,v)=>{
+ if(LIVE&&PATH[k]){if(!DB||!ready[k])return;DB.ref(PATH[k]).set(JSON.parse(JSON.stringify(v))).catch(e=>toast('Save failed: '+e.message));return}
+ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
+};
+const seed=()=>SEED.map((s,i)=>({id:'d'+i,n:s[0],r:s[1],f:s[2],i:s[3],o:s[4]||''}));
+let D=ld('dcl_v1',null);if(!Array.isArray(D))D=seed();
+let E=ld('dcl_e1',[]);if(!Array.isArray(E))E=[];
+let route='all',open=null,W=null,isNew=false,armed=null;
+const sorted=()=>D.slice().sort((a,b)=>a.n.localeCompare(b.n));
+
+function chips(){$('#chips').innerHTML=['all','po','iv','sc'].map(r=>`<button data-r="${r}" class="${route===r?'on':''}">${r==='all'?'All':r}</button>`).join('')}
+function card(d){
+ const o=open===d.id;
+ return `<div class="card"><button class="top" data-o="${d.id}"><div><b>${esc(d.n)}</b><span class="tag">${esc(d.r)}</span><div class="mu sm">${esc(d.f)||'No funding listed'}</div></div><span class="mu">${o?'▾':'▸'} ${d.i.length}</span></button>`
+ +(o?`<div class="body">${d.o?`<p class="mu sm">${esc(d.o)}</p>`:''}${d.i.map((x,j)=>`<div class="ln"><div><div>${esc(x.l)}</div><div class="mu sm">${x.t==='u'?'Unit price':'Fixed regimen'}</div></div><div class="pr">${fm(x.c)}</div><button class="sm-b" data-c="${d.id}|${j}">Calc</button></div>`).join('')}${d.u?`<p class="mu sm">Edited ${esc(d.u)}</p>`:''}<button class="pill o" data-e="${d.id}">Edit prices</button><button class="pill o" data-ff="${d.id}">Funding info</button></div>`:'')+`</div>`;
+}
+function rl(){
+ const q=$('#q').value.trim().toLowerCase();
+ const L=sorted().filter(d=>(route==='all'||d.r===route)&&(!q||(d.n+' '+d.f).toLowerCase().includes(q)));
+ $('#list').innerHTML=L.length?L.map(card).join(''):'<p class="mu">No drugs match. Try another name, or add a new drug with the + Drug button.</p>';
+}
+/* calculator */
+function rc(){
+ const s=$('#cd'),cur=s.value;
+ s.innerHTML=sorted().map(d=>`<option value="${d.id}">${esc(d.n)} (${esc(d.r)})</option>`).join('');
+ if(cur&&D.some(d=>d.id===cur))s.value=cur;ri();
+}
+function cur(){const d=D.find(x=>x.id===$('#cd').value);return[d,d&&d.i[+$('#ci').value]]}
+function ri(){
+ const d=D.find(x=>x.id===$('#cd').value),s=$('#ci'),k=s.value;
+ s.innerHTML=d?d.i.map((x,j)=>`<option value="${j}">${esc(x.l)} (${fm(x.c)})</option>`).join(''):'';
+ if(k&&d&&d.i[+k])s.value=k;ru();
+}
+function ru(){
+ const[d,x]=cur();if(!x){$('#cp').value='';$('#res').textContent='$0';return}
+ $('#cp').value=x.c;$('#uf').hidden=x.t!=='u';$('#rf').hidden=x.t==='u';cr();
+}
+function calc(){
+ const[d,x]=cur();if(!x)return null;
+ const p=parseFloat($('#cp').value)||0,u=x.t==='u';
+ const q=parseFloat($('#cq').value)||0,n=parseFloat($('#cn').value)||0,y=parseFloat($('#cy').value)||0,m=parseFloat($('#cm').value)||0;
+ const total=u?p*q*n*y:p*m;
+ const desc=u?`${fm(p)} x ${q} unit(s) x ${n}/day x ${y} day(s)`:`${fm(p)} x ${m}`;
+ return{n:d.n,l:x.l,desc,total};
+}
+function cr(){const c=calc();if(!c)return;$('#res').textContent=fm(c.total);$('#bk').textContent=c.desc}
+function re(){
+ $('#el').innerHTML=E.length?E.map((e,i)=>`<div class="est"><div><b>${esc(e.n)}</b><div class="mu sm">${esc(e.l)}<br>${esc(e.desc)}</div></div><div class="pr">${fm(e.total)}</div><button class="sm-b" data-x="${i}">✕</button></div>`).join(''):'<p class="mu sm">Nothing added yet. Pick a drug above and tap Add to estimate.</p>';
+ $('#et').textContent=E.length?'Total '+fm(E.reduce((a,e)=>a+e.total,0)):'';
+ const c=$('#cnt');c.hidden=!E.length;c.textContent=E.length;
+}
+/* editor */
+function edit(id){
+ if(id){W=JSON.parse(JSON.stringify(D.find(d=>d.id===id)));isNew=false}
+ else{W={id:'d'+Date.now(),n:'',r:'po',f:'',o:'',i:[{l:'',c:0,t:'u'}]};isNew=true}
+ rs();$('#sheet').hidden=false;
+}
+function rs(){
+ $('#pn').innerHTML=`<h2>${isNew?'Add new drug':'Edit drug'}</h2>
+<label>Drug name<input data-k="n" value="${esc(W.n)}" placeholder="e.g. Venetoclax"></label>
+<div class="g2"><label>Route<select data-k="r">${['po','iv','sc'].map(r=>`<option ${W.r===r?'selected':''}>${r}</option>`).join('')}</select></label>
+<label>Funding<input data-k="f" value="${esc(W.f)}" placeholder="e.g. SF, capping"></label></div>
+<label>Note (optional)<input data-k="o" value="${esc(W.o)}"></label>
+<h3>Prices</h3><div class="mu sm">Unit = price per tab, vial or cap. Fixed = total for a set regimen or dose.</div>
+${W.i.map((x,j)=>`<div class="er" style="margin-top:6px"><input data-j="${j}" data-k="l" value="${esc(x.l)}" placeholder="e.g. 100mg/tab"><input data-j="${j}" data-k="c" type="number" inputmode="decimal" value="${x.c}"><select data-j="${j}" data-k="t"><option value="u" ${x.t==='u'?'selected':''}>Unit</option><option value="r" ${x.t==='r'?'selected':''}>Fixed</option></select><button data-dx="${j}" aria-label="Remove row">✕</button></div>`).join('')}
+<button class="pill o" data-a="1" style="margin-top:6px">+ Add price row</button>
+<div class="acts"><button class="pill" data-s="1">Save</button><button class="pill o" data-z="1">Cancel</button>${isNew?'':'<button class="pill d" data-del="1">Delete drug</button>'}</div>`;
+}
+function arm(btn,txt,fn){
+ if(armed===btn.dataset.id){armed=null;fn();return}
+ armed=btn.dataset.id;btn.textContent=txt;setTimeout(()=>{armed=null},4000);
+}
+function save(){
+ if(!W.n.trim()){alert('Enter a drug name first.');return}
+ W.n=W.n.trim();W.i=W.i.filter(x=>x.l.trim()||x.c);W.u=new Date().toISOString().slice(0,10);
+ const k=D.findIndex(d=>d.id===W.id);if(k>=0)D[k]=W;else D.push(W);
+ sv('dcl_v1',D);open=W.id;$('#sheet').hidden=true;rl();rc();
+}
+/* events */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
+ if(ds.v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===t));$('#v1').hidden=ds.v!=='v1';$('#v2').hidden=ds.v!=='v2';$('#v3').hidden=ds.v!=='v3';$('#q').hidden=$('#chips').hidden=$('#addb').hidden=ds.v!=='v1';scrollTo(0,0);return}
+ if(ds.r){route=ds.r;chips();rl();return}
+ if(ds.o){open=open===ds.o?null:ds.o;rl();return}
+ if(ds.e){edit(ds.e);return}
+ if(ds.ff){const d=D.find(x=>x.id===ds.ff);$('#fq').value=d.n.split(' ')[0];fg='all';fchips();rfn();document.querySelector('nav [data-v="v3"]').click();return}
+ if(ds.fg!==undefined){fg=ds.fg;fchips();rfn();return}
+ if(ds.fo){fo=fo===ds.fo?null:ds.fo;rfn();return}
+ if(ds.fe){fedit(ds.fe);return}
+ if(t.id==='cbtn'){$('#cs').hidden=false;rcl();return}
+ if(t.id==='xc'){$('#cs').hidden=true;return}
+ if(t.id==='addc'){cedit();return}
+ if(ds.ce){cedit(ds.ce);return}
+ if(t.id==='addf'){fedit();return}
+ if(t.id==='frst'){t.dataset.id='frst';arm(t,'Tap again to confirm reset',()=>{F=fseed();sv('dcl_f1',F);fo=null;fchips();rfn();t.textContent='Reset funding to September 2026 info'});return}
+ if(ds.c){const[id,j]=ds.c.split('|');$('#cd').value=id;ri();$('#ci').value=j;ru();document.querySelector('nav [data-v="v2"]').click();return}
+ if(t.id==='addb'){edit();return}
+ if(t.id==='adde'){const c=calc();if(c){E.push(c);sv('dcl_e1',E);re()}return}
+ if(ds.x!==undefined&&t.closest('#el')){E.splice(+ds.x,1);sv('dcl_e1',E);re();return}
+ if(t.id==='clr'){t.dataset.id='clr';arm(t,'Tap again to clear',()=>{E=[];sv('dcl_e1',E);re();t.textContent='Clear estimate'});return}
+ if(t.id==='rst'){t.dataset.id='rst';arm(t,'Tap again to confirm reset',()=>{D=seed();sv('dcl_v1',D);open=null;rl();rc();t.textContent='Reset all to September 2026 list'});return}
+ if(t.closest('#pn')){
+  if(ds.fs){fsave();return}
+  if(ds.cs){csave();return}
+  if(ds.cd){t.dataset.id='cdel';arm(t,'Tap again to delete',()=>{C=C.filter(c=>c.id!==W.id);sv('dcl_c1',C);$('#sheet').hidden=true;rcl()});return}
+  if(ds.fd){t.dataset.id='fdel';arm(t,'Tap again to delete',()=>{F=F.filter(f=>f.id!==W.id);sv('dcl_f1',F);fo=null;$('#sheet').hidden=true;fchips();rfn()});return}
+  if(ds.dx!==undefined){W.i.splice(+ds.dx,1);rs()}
+  else if(ds.a){W.i.push({l:'',c:0,t:'u'});rs()}
+  else if(ds.s)save();
+  else if(ds.z)$('#sheet').hidden=true;
+  else if(ds.del){t.dataset.id='del';arm(t,'Tap again to delete',()=>{D=D.filter(d=>d.id!==W.id);sv('dcl_v1',D);open=null;$('#sheet').hidden=true;rl();rc()})}
+ }
+});
+$('#pn').addEventListener('input',e=>{
+ const k=e.target.dataset.k;if(!k)return;const j=e.target.dataset.j,v=e.target.value;
+ if(j!==undefined)W.i[+j][k]=k==='c'?(parseFloat(v)||0):v;else W[k]=v;
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').hidden=true});
+$('#q').addEventListener('input',rl);
+$('#cd').addEventListener('change',ri);$('#ci').addEventListener('change',ru);
+['#cp','#cq','#cn','#cy','#cm'].forEach(s=>$(s).addEventListener('input',cr));
+const FSEED=[
+["SJS","SJS drug list",`St. James’ Settlement 聖雅各福群會惠澤社區藥房
+Chemotherapy drugs:
+• Asciminib (capping)
+• Azacitidine oral (capping)
+• Belantamab (reimburse $29,000 per 100mg; $20,300 per 70mg)
+• Belumosudil (capping)
+• Daratumumab (subsidise 35% per vial, capping)
+• Denosumab (subsidise $1,300 per vial)
+• Deferiprone (discount price)
+• Elranatamab (subsidise $2,000 per 76mg vial, capping at HA pharmacy, no means test)
+• Eltrombopag SAA (buy 6 boxes get 2 free, capping)
+• Gilteritinib (capping)
+• Glofitamab (subsidise $20,160 for obinutuzumab only)
+• Ibrutinib (Program 1A-4D)
+Common chemotherapy drugs:
+• Ixazomib (subsidise $10,667 per cap, max 6 caps, capping)
+• Momelotinib (capping, no discount price)
+• Nilotinib (free 28 days)
+• Obinutuzumab (subsidise 35% per vial)
+• Ponatinib (free 30 days, discount price)
+• Lenalidomide, Midostaurin, Pomalidomide, Selinexor, Zanubrutinib (capping)
+• Ruxolitinib (buy 3 boxes get 1 free / buy 6 boxes get 2 free, capping)
+• Shingrix recombinant zoster vaccine $3,960 x 2 injections
+• Teclistamab (subsidise ~40% per vial)
+Details: refer to the SJS information file.`],
+["SJS","Belantamab",`Relapsed/refractory myeloma. No means test. Sign doctor referral letter.
+Reimburse $29,000 (100mg); $20,300 (70mg).
+100mg: $75,137 − $29,000 = $46,137 under SJS.
+Purchase invoice and original receipt must be issued on or after 20 Jul 2026.
+See also HKHCA eye examination support.`],
+["SJS","Daratumumab",`Myeloma, amyloidosis. No means test (P1, P3, P4). Referral letter (G11, R10H, ACC).
+Reimburse 50% x 8 injections. Can apply while awaiting SF approval.
+SC vial: $32,500 (slide labels it 100mg; price list says 1800mg).
+Note: the drug list slide says 35% per vial, capping. Please confirm with SJS.`],
+["SJS","Deferiprone",`Transfusional iron overload. Discount price, buy at SJS. Personal monthly income ≤ $80,000. Out-patient prescription sheet to patient.
+1000mg tablet: $36 (HA and SJS).
+2000mg 28 days: $2,016 (56 tabs). 3000mg 28 days: $3,024 (84 tabs).
+SJS only: 50 tabs/bottle $1,800.`],
+["SJS","Elranatamab",`Relapsed/refractory MM. No means test. Subsidise $2,000 per vial (76mg).
+Capping at 28 doses, free from 29th dose onwards, regardless of strength.
+For adult RRMM, monotherapy, ≥3 prior therapies (IMiD, PI, anti-CD38) with progression on last therapy.
+40mg/ml 1.1ml: $10,000 (≤44mg). 40mg/ml 1.9ml: $15,334 (76mg).
+Wk1 D1 12mg $10,000; Wk1 D4 32mg $10,000; Wk2 D8, Wk3 D15, Wk4 D22 76mg $15,334 each.
+Wk1-4: $66,002 (5 doses). Wk5-24 76mg weekly: $245,344 (20 doses). Wk25-28 weekly/Q2W: $46,002 (3 doses).
+Total SFI cost $418,684 (28 doses). Under SJS: $418,684 − $2,000 x 26 doses = $366,684.`],
+["SJS","Glofitamab / Obinutuzumab",`Relapsed/refractory DLBCL. Means test required (household assets ≤ HK$2,000,000).
+Subsidise obinutuzumab $20,160 per vial. (The $8,500 per 10mg glofitamab vial subsidy is struck out on the slide.)
+Invoice valid within 1 month before approval. SF A/V.
+Price 9/9/26 → final: 2.5mg $2,780 → $2,709 → $2,709; 10mg $19,289 → $11,224 → $10,837.
+Cycle 1: D1 obinutuzumab 1000mg $33,600 (−$20,160 = $13,440); D8 glofit 2.5mg $2,709; D15 glofit 10mg $11,224. Cost $27,373; final $26,986.
+Cycle 2-12: D1 glofit 30mg $33,672 per cycle. Cost $370,392; final $357,621.
+Total cycles 1-12: $397,765 (final $384,607).`],
+["SJS","Ixazomib",`Myeloma. No means test. Sign referral letter. Out-patient prescription sheet to patient.
+Subsidise $10,667 per cap (max 6 caps). Capping program A/V. Can apply while awaiting SF approval.
+Cap price (2.3/3/4mg): $10,667.
+Cycles 1-2: 6 capsules free by SJS (reimburse $64,000). Cycles 3-10: $256,000. Cycle 11+: capping (free drug from SJS).`],
+["SJS","Nilotinib",`CML. No means test. Free 28 days at SJS. Doctor referral form. Out-patient prescription sheet to patient.
+Reserve 1 week ahead to collect drugs. Can apply while awaiting SF approval.
+150mg tab $173; 200mg tab $223.`],
+["SJS","Obinutuzumab",`Follicular lymphoma. No means test. Reimburse 35% x 8 injections (subsidise $11,095 per vial). Can apply while awaiting SF approval.
+#1 D1,2,8,15 (3 doses): $100,800 − $33,285 = $67,515.
+#2-6 D1 (5 doses): $168,000 − $55,475 = $112,525 ($22,505 per cycle).
+Total #1-6 (8 doses): $268,800 − $88,760 = $180,040.`],
+["SJS","Ponatinib",`CML, Ph+ ALL. No means test. Free first cycle (30 days) at SJS pharmacy. Out-patient prescription sheet to patient.
+Reserve 1 week ahead to collect drugs. Can apply while awaiting SF approval.
+Subsequent cycles: 50% off, buy at SJS (personal income ≤ $60,000).
+15mg tab $417; 45mg tab $883 (30 days $26,490).
+1 bottle = 15mg x 30 tabs. For 45mg daily x 30 days, dispense 15mg x 3 bottles.`],
+["Capping","Capping Program drug list",`撒瑪利亞基金/關愛基金銜接計劃
+Acalabrutinib, Asciminib, Azacitidine (oral), Belumosudil, Brentuximab, Carfilzomib, Daratumumab, Elranatamab, Eltrombopag, Gilteritinib, Ibrutinib, Isatuximab, Ixazomib, Lenalidomide, Luspatercept, Midostaurin, Momelotinib, Polatuzumab, Pomalidomide, Ruxolitinib, Selinexor, Siltuximab, Venetoclax, Zanubrutinib.
+Details: refer to the capping program file.`],
+["Capping","Brentuximab",`For SFI patients: untreated CD30+ stage III/IV Hodgkin lymphoma + AVD. SF A/V.
+Capping at 12 vials (was 16), free from 13th vial until completion of 6 cycles.
+50mg vial: $24,907 (final $23,460).
+51-100mg per cycle (D1 + D15, 4 vials): $99,628 (final $93,840).
+50mg: #1 (D1, D15) $49,814 (2 vials). 6 cycles (12 vials) $298,884; final $281,520.
+100mg: #1 (D1, D15) $99,628 (4 vials). 3 cycles (12 vials) $298,884; final $281,520. Free at #4, #5, #6.`],
+["Capping","Isatuximab",`With pomalidomide + dexamethasone for RRMM after ≥2 prior therapies including lenalidomide and a proteasome inhibitor, with progression on last therapy.
+Capping at 26 infusions, free drug from 27th infusion onwards.
+100mg vial $2,532; 500mg vial $12,660.
+Per dose / #1 (D1,8,15,22) / #2 onwards (D1,15) / until capping (26 infusions):
+400mg $10,128 / $40,512 / $20,256 / $263,328
+500mg $12,660 / $50,640 / $25,320 / $329,160
+600mg $15,192 / $60,768 / $30,384 / $394,992
+700mg $17,724 / $70,896 / $35,448 / $460,824`],
+["Capping","Polatuzumab",`Relapsed/refractory DLBCL, not for HSCT: with bendamustine + rituximab (Pola-BR). Untreated DLBCL: with R-CHP (Pola-R-CHP).
+Rituximab (IV): free drug from 1st cycle until completion of 8 cycles.
+Polatuzumab (30mg/vial): capping at 20 vials, free from 21st vial, until completion of 6 cycles.
+Slide prices: 30mg vial $11,250; 90mg $33,750 (3 vials); 100mg $45,000 (4 vials). The main price list now shows $11,542 per vial.`],
+["HKACS","Nivolumab",`香港防癌會. No means test, unlimited quota. Classical Hodgkin lymphoma. Referral letter (patient address and signature).
+Rebate for 2 years: 240mg Q2W $5,238 per dose; 480mg Q2W $10,476 per dose.
+Vials: 40mg $3,492; 100mg $8,730.
+240mg: $20,952 per dose; #1 (D1, D15) $41,904; rebate $10,476; 6 cycles $251,424; under HKACS $188,568.
+480mg: $46,920 per dose on the slide (price list says $41,904); #1 $83,808; rebate $20,952; 6 cycles $502,848; under HKACS $377,136.`],
+["HKACS","Pembrolizumab",`No means test. Relapsed/refractory classical Hodgkin lymphoma, failed ASCT, or after ≥2 prior therapies when ASCT is not an option.
+Referral letter (patient address and signature).
+For patients on 200mg every 3 weeks or 400mg every 6 weeks, cash rebate:
+• 1st to 56th vial: $6,800 per vial
+• 57th to 70th vial: $19,800 per vial`],
+["HKPCF","HK Pharmaceutical Care Foundation",`香港醫學服務基金
+Acalabrutinib: Capping Program; first 30 cycles Buy-3-Get-1 Program.
+Venetoclax: Capping Program.
+Details: refer to the capping program file.`],
+["PLK","PLK Medical Assistance Fund",`保良局醫療資助基金
+Apply once within 1 year. Maximum subsidy $60,000. Refer MSW; sign doctor referral letter.
+Suitable: non-cancer diagnosis SFI drugs; short-term use (< 1 year); disease improvement with drugs.
+Not suitable: palliative approach.`],
+["GCCF","Greater China Cancer Foundation",`大中華癌病基金會
+All kinds of cancer drugs (oral/iv/sc), only for drugs purchased from Mainland China.
+Means test required, reimbursement. 15 quotas per half year, no renewal (Tel 3698 1538).
+MSW referral (IP/OP). Doctor referral letter (diagnosis, brief history with chemo drug name, SF ineligible).
+Subsidise 80% of drug cost per cycle (max $10,000 per cycle, $10,000 per year).
+Reimbursement valid only for chemo started after approval.
+14/9/26: about 15 quotas available.`],
+["HKU-SZH","HKU-SZH process",`香港大學深圳醫院. Lung cancer / haematology clinic.
+Patient attends 1st consultation (WeChat booking, ¥25). Subsequent follow-up: patient need not attend.
+Referral letter / drug prescription needed. Buy drugs monthly (1 box / 1 month supply).
+China Tel: 755 86913333 (pharmacy ext 3529/3530).
+Please instruct patient to call HKU-SZH for latest price and stock.`],
+["HKU-SZH","HKU-SZH oral drug prices",`HK price / China price:
+• Eltrombopag 25mg (28 days): $8,764 / $50 (domestic, Changzhou). 25mg x 28 tabs/box ¥42
+• Entrectinib 400mg (30 days): $60,570 / $16,060 (original). 200mg x 90 tabs/bottle ¥13,380
+• Ixazomib 4mg (3 caps/cycle): $32,000 / $17,760 (original). ¥14,798
+• Lenalidomide 5mg (21 days): $12,474 / $650 (domestic). ¥542
+• Lenalidomide 10mg (21 days): $12,474 / $1,660 (domestic). ¥1,384
+• Lenalidomide 20mg = 10mg x2 (21 days): $24,948 / $3,320 (domestic)
+• Osimertinib 80mg (30 days): $35,880 / $5,960 (original). ¥4,967
+• Repotrectinib 160mg BD (30 days): $55,560 / $13,560 (original). 40mg x 120 caps/box ¥5,895
+• Ruxolitinib 10mg (30 days): $16,800 / $3,500 (original). 5mg x 60 tabs/box ¥2,916
+• Venetoclax 100mg (28 days): $12,600 / $3,330 (original). ¥2,775
+• Zanubrutinib 160mg BD (30 days): $30,000 / $12,800 (domestic). 80mg x 64 caps/box ¥5,336
+Not available: Ibrutinib, Pomalidomide, Acalabrutinib.`],
+["HKCF","HK Cancer Fund: fertility preservation",`香港癌症基金會. No means test, no quota limit. Age 18-35. Newly diagnosed, not yet received chemotherapy. Willing to have children.
+HKCF pays fertility preservation fees for 2 years. No referral letter required.
+Patient registers: Tel 3656 0800 (cooperating hospitals: QMH, PWH).`],
+["LST","Jadenu (deferasirox)",`樂善堂社區藥房服務. No means test.
+90mg: 1 box (30 tabs) $2,745; 2 boxes $5,490; $91.5 per tab.
+360mg: 1 box (30 tabs) $8,820; 2 boxes $17,640; $294 per tab, $147 per tab with buy 2 get 2 free.
+360mg: buy 1 get 1 free program. Must buy ≥2 boxes (buy 60 tabs, get 60 free).
+WhatsApp drug prescription sheet to the centre. Dispense 60/120 tabs (multiples of 60).`],
+["HKHCA","Belantamab eye examination support",`香港醫護聯盟. Blenrep user eye vision check support. No means test. Sign doctor referral letter x1.
+Supports 16 exams within 3 years (vision and slit-lamp only). Eye exam before each cycle or as clinically indicated.
+Patient informs the centre of the next cycle date; the centre arranges the exam. Tel 2114 1666.`]
+];
+const fseed=()=>FSEED.map((s,i)=>({id:'f'+i,g:s[0],n:s[1],t:s[2]}));
+let F=ld('dcl_f1',null);if(!Array.isArray(F))F=fseed();
+let fg='all',fo=null;
+const groups=()=>[...new Set(F.map(f=>f.g))];
+function fchips(){$('#fc').innerHTML=['all',...groups()].map(x=>`<button data-fg="${esc(x)}" class="${fg===x?'on':''}">${x==='all'?'All':esc(x)}</button>`).join('')}
+function rfn(){
+ const q=$('#fq').value.trim().toLowerCase();
+ const L=F.filter(f=>(fg==='all'||f.g===fg)&&(!q||(f.g+' '+f.n+' '+f.t).toLowerCase().includes(q)));
+ $('#fl').innerHTML=L.length?L.map(f=>{const o=fo===f.id;return `<div class="card"><button class="top" data-fo="${f.id}"><div><b>${esc(f.n)}</b><span class="tag">${esc(f.g)}</span></div><span class="mu">${o?'▾':'▸'}</span></button>`+(o?`<div class="body"><div class="ft">${fmt(f.t)}</div><button class="pill o" data-fe="${f.id}">Edit</button></div>`:'')+`</div>`}).join(''):'<p class="mu">No funding info found. Add one with the + Info button.</p>';
+}
+function fedit(id){
+ W=id?{...F.find(f=>f.id===id)}:{id:'f'+Date.now(),g:fg==='all'?'':fg,n:'',t:''};isNew=!id;
+ $('#pn').innerHTML=`<h2>${isNew?'Add funding info':'Edit funding info'}</h2>
+<label>Program or fund<input data-k="g" list="gl" value="${esc(W.g)}" placeholder="e.g. SJS"></label><datalist id="gl">${groups().map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+<label>Title (drug or topic)<input data-k="n" value="${esc(W.n)}" placeholder="e.g. Daratumumab"></label>
+<label>Details (free text)<textarea data-k="t" rows="12">${esc(W.t)}</textarea></label>
+<div class="acts"><button class="pill" data-fs="1">Save</button><button class="pill o" data-z="1">Cancel</button>${isNew?'':'<button class="pill d" data-fd="1">Delete</button>'}</div>`;
+ $('#sheet').hidden=false;
+}
+function fsave(){
+ if(!W.n.trim()){document.querySelector('#pn [data-k="n"]').focus();return}
+ W.g=W.g.trim()||'Other';W.n=W.n.trim();
+ const k=F.findIndex(f=>f.id===W.id);if(k>=0)F[k]=W;else F.push(W);
+ sv('dcl_f1',F);fo=W.id;fg='all';$('#sheet').hidden=true;fchips();rfn();
+}
+function fmt(t){
+ let h='',ul=false;
+ const cl=()=>{if(ul){h+='</ul>';ul=false}};
+ t.split('\n').forEach((raw,i)=>{
+  const s=raw.trim();if(!s)return;
+  if(s[0]==='•'){if(!ul){h+='<ul>';ul=true}h+='<li>'+esc(s.slice(1).trim())+'</li>';return}
+  cl();
+  if(/[\u4e00-\u9fff]/.test(s)&&s.length<40&&i<2){h+='<div class="sub">'+esc(s)+'</div>';return}
+  if(s.slice(-1)===':'){h+='<h4>'+esc(s.slice(0,-1))+'</h4>';return}
+  s.replace(/St\. /g,'St.§').replace(/([a-z0-9)])\.\s+(?=[A-Z])/g,'$1.\n').split('\n').forEach(p=>{
+   p=p.replace(/§/g,' ').trim();if(!p)return;
+   const m=p.match(/^([^:;]{2,32}?):\s+(.+)$/);
+   if(m)h+='<div class="kv"><b>'+esc(m[1])+'</b><span>'+m[2].split('; ').map(esc).join('<br>')+'</span></div>';
+   else h+=p.split('; ').map(x=>'<div class="ln2">'+esc(x)+'</div>').join('');
+  });
+ });
+ cl();return h;
+}
+const CSEED=[
+["Dr S.M. Lau","2343","Doctors"],["Dr K. Hui","2355","Doctors"],["Dr S. Wu","2047","Doctors"],["Dr P.L. Yip","2006","Doctors"],["Dr C.P. Lam","2056","Doctors"],["Dr W.P. Lau","7790","Doctors"],["Dr Amy Tsai","2866","Doctors"],["Dr Jamie Lee","7780","Doctors"],["Dr Y. Cheng","2033","Doctors"],["Dr H.Y. Man","7535","Doctors"],["Dr R.H.Y. Chan","4853","Doctors"],["Dr S.P. Chan","2365","Doctors"],["Dr K.L. Chan","7480","Doctors"],["Dr Maggie Lam","1295","Doctors"],["Dr L.Y. Li","1299","Doctors"],
+["NC S.K. Fong","1281/1321","Nursing & clinic"],["WM Lok Lam","5025/7858","Nursing & clinic"],["Hei Man","4505","Nursing & clinic"],["Haemat OPD","4683","Nursing & clinic"],["Apheresis","4518","Wards & services"],["Nick","4047","Nursing & clinic"],
+["NC Justine","1495","Nursing & clinic"],["G11","5024","Wards & services"],["R10","6100","Wards & services"],["RESP","7277","Wards & services"],["BLK R Admission","5326","Wards & services"],["SMS Blood","5855","Wards & services"],["Pharmacist","4681/6428","Nursing & clinic"],["Haemat lab (ANC)","6775","Wards & services"],["CHEM Lab (L/RFT)","6773","Wards & services"],["CG Study","6786","Wards & services"],["R9A","5415","Wards & services"],["E&M","7139","Wards & services"],["NEATS","8948","Wards & services"],["QEH IT","8065","Wards & services"],["IPMOE Drugs","6198/6208","Wards & services"],["紅十字會房","4195","Wards & services"]];
+const cseed=()=>CSEED.map((s,i)=>({id:'c'+i,n:s[0],e:s[1],g:s[2],o:''}));
+let C=ld('dcl_c1',null);if(!Array.isArray(C))C=cseed();
+if(!ld('dcl_c1m',0)){const mv={'NC Justine':'Nursing & clinic','Pharmacist':'Nursing & clinic','Apheresis':'Wards & services'};C.forEach(c=>{if(mv[c.n])c.g=mv[c.n]});sv('dcl_c1',C);sv('dcl_c1m',1)}
+if(!ld('dcl_c1n',0)){[['G11','5024'],['R10','6100']].forEach(([n,e],i)=>{if(!C.some(c=>c.n===n))C.push({id:'cn'+i,n,e,g:'Wards & services',o:''})});sv('dcl_c1',C);sv('dcl_c1n',1)}
+if(!ld('dcl_c1o',0)){const mv=C.filter(c=>c.n==='G11'||c.n==='R10');C=C.filter(c=>!mv.includes(c));let i=C.findIndex(c=>c.g==='Wards & services');if(i<0)i=C.length;C.splice(i,0,...mv);sv('dcl_c1',C);sv('dcl_c1o',1)}
+function rcl(){
+ const q=$('#cq2').value.trim().toLowerCase();
+ const L=C.filter(c=>!q||(c.n+' '+c.e+' '+c.g+' '+c.o).toLowerCase().includes(q));
+ const gs=[...new Set(C.map(c=>c.g))];
+ $('#cl').innerHTML=L.length?gs.map(g=>{const r=L.filter(c=>c.g===g);return r.length?`<h3>${esc(g)}</h3><div class="card" style="padding:0 14px">${r.map(c=>`<div class="ln"><div><b>${esc(c.n)}</b>${c.o?`<div class="mu sm">${esc(c.o)}</div>`:''}</div><div class="pr">${esc(c.e)}</div><button class="sm-b" data-ce="${c.id}">Edit</button></div>`).join('')}</div>`:''}).join(''):'<p class="mu">No contacts match. Add one with the + Contact button.</p>';
+}
+function cedit(id){
+ W=id?{...C.find(c=>c.id===id)}:{id:'c'+Date.now(),n:'',e:'',g:'',o:''};isNew=!id;
+ $('#pn').innerHTML=`<h2>${isNew?'Add contact':'Edit contact'}</h2>
+<label>Name<input data-k="n" value="${esc(W.n)}"></label>
+<label>DECT / extension (use / between two numbers)<input data-k="e" inputmode="tel" value="${esc(W.e)}"></label>
+<label>Group<input data-k="g" list="cg" value="${esc(W.g)}" placeholder="e.g. Doctors"></label><datalist id="cg">${[...new Set(C.map(c=>c.g))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+<label>Note (optional)<input data-k="o" value="${esc(W.o)}"></label>
+<div class="acts"><button class="pill" data-cs="1">Save</button><button class="pill o" data-z="1">Cancel</button>${isNew?'':'<button class="pill d" data-cd="1">Delete</button>'}</div>`;
+ $('#sheet').hidden=false;
+}
+function csave(){
+ if(!W.n.trim()){document.querySelector('#pn [data-k="n"]').focus();return}
+ W.n=W.n.trim();W.g=W.g.trim()||'Other';
+ const k=C.findIndex(c=>c.id===W.id);if(k>=0)C[k]=W;else C.push(W);
+ sv('dcl_c1',C);$('#sheet').hidden=true;rcl();
+}
+function norm(){D.forEach(d=>{d.i=d.i||[];d.f=d.f||'';d.o=d.o||'';d.r=d.r||'po'});F.forEach(f=>{f.g=f.g||'Other';f.t=f.t||'';f.n=f.n||''});C.forEach(c=>{c.e=c.e||'';c.o=c.o||'';c.g=c.g||'Other';c.n=c.n||''})}
+function refresh(){norm();rl();if(!$('#v2').hidden===false)rc();rfn();fchips();rcl()}
+function startSync(){
+ DB=firebase.database();
+ const L={drugs:['dcl_v1',()=>D,v=>{D=v},seed],funding:['dcl_f1',()=>F,v=>{F=v},fseed],contacts:['dcl_c1',()=>C,v=>{C=v},cseed]};
+ Object.keys(L).forEach(p=>{
+  const[k,get,set,sd]=L[p];
+  DB.ref(p).on('value',snap=>{
+   const v=snap.val();
+   if(v==null){ready[k]=true;set(sd());sv(k,get())}
+   else{set((Array.isArray(v)?v:Object.values(v)).filter(Boolean));ready[k]=true}
+   refresh();
+  },e=>toast('Sync error: '+e.message));
+ });
+ DB.ref('.info/connected').on('value',s=>{$('#st').textContent=s.val()?'\u25cf Live sync on':'\u25cb Offline. Changes sync when you are back online.'});
+}
+function initLive(){
+ if(!LIVE){$('#st').textContent='Firebase is not set up yet. Changes are saved on this device only.';return}
+ firebase.initializeApp(FB);$('#st').textContent='Connecting\u2026';startSync();
+}
+chips();rl();rc();re();fchips();rfn();rcl();$('#fq').addEventListener('input',rfn);$('#cq2').addEventListener('input',rcl);
+initLive();
+</script></body></html>
