@@ -175,11 +175,11 @@ const fm=n=>'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const ld=(k,d)=>{if(LIVE&&PATH[k])return d;try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 /* ===== FIREBASE SETTINGS: paste your own values from the Firebase console ===== */
 const FB={
- apiKey:"PASTE_API_KEY",
- authDomain:"PASTE_PROJECT_ID.firebaseapp.com",
- databaseURL:"PASTE_DATABASE_URL",
- projectId:"PASTE_PROJECT_ID",
- appId:"PASTE_APP_ID"
+ apiKey:"AIzaSyDNbntreftOCZ3TQJlOaADPZvKbwkZFRyw",
+ authDomain:"drugcostchecker.firebaseapp.com",
+ databaseURL:"https://drugcostchecker-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"drugcostchecker",
+ appId:"1:963840442857:web:e3b533319ea78007888b78"
 };
 /* ================================================================================ */
 const LIVE=typeof firebase!=='undefined'&&!/^PASTE/.test(FB.apiKey);
