@@ -65,6 +65,20 @@ textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:1
 #cs{position:fixed;inset:0;background:var(--bg);z-index:15;overflow-y:auto;padding-top:env(safe-area-inset-top,0px)}
 .cp{max-width:680px;margin:0 auto;padding:12px 14px calc(28px + env(safe-area-inset-bottom,0px))}
 .cp input[type=search]{margin:10px 0 4px}
+.tag.sf{background:#f5a623;color:#2d1c00}
+.sfp{margin-top:12px;padding:10px 12px;border:1px solid #f5a623;border-radius:12px}
+.sfp>b{color:#c77f00}
+.sfh{display:flex;justify-content:space-between;width:100%;text-align:left;padding:8px 0;font-weight:600;border-top:1px solid var(--bd);margin-top:6px;font-size:15px}
+.sfp .ft{margin:2px 0 8px}
+#sfed{min-height:90px;margin:6px 0 0}
+#sfed:empty:before{content:"Preview appears here";color:var(--mu)}
+.blk{font-weight:700;color:var(--ac);margin:14px 0 4px;padding-top:8px;border-top:1px solid var(--bd)}
+.blk:first-child{border-top:0;margin-top:0;padding-top:0}
+.sfh1{font-weight:600;border-top:1px solid var(--bd);margin-top:8px;padding-top:8px;font-size:15px}
+.tb{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.tb button{min-width:38px;height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--bd);background:var(--cd);font-size:14px;font-weight:600;color:var(--tx)}
+.tb .sw{padding:0;border-radius:50%;border:2px solid var(--bd)}
+.ed{min-height:240px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);outline:none;font-size:16px;margin:0;-webkit-user-select:text;user-select:text}
 #lg{position:fixed;inset:0;background:var(--bg);z-index:30;overflow-y:auto}
 #tt{position:fixed;left:14px;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:12px;z-index:40;font-size:14px}
 #fq{flex:1}
@@ -81,6 +95,7 @@ textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:1
 <section id="v1"><div id="list"></div>
 <p class="mu sm">Costs are example estimates from the September 2026 list.</p>
 <p class="mu sm" id="st"></p>
+<p class="mu sm">App version 10 (SF combinations)</p>
 </section>
 <section id="v2" hidden>
 <div class="box">
@@ -196,16 +211,17 @@ let E=ld('dcl_e1',[]);if(!Array.isArray(E))E=[];
 let route='all',open=null,W=null,isNew=false,armed=null;
 const sorted=()=>D.slice().sort((a,b)=>a.n.localeCompare(b.n));
 
-function chips(){$('#chips').innerHTML=['all','po','iv','sc'].map(r=>`<button data-r="${r}" class="${route===r?'on':''}">${r==='all'?'All':r}</button>`).join('')}
+function chips(){$('#chips').innerHTML=['all','po','iv','sc','SF'].map(r=>`<button data-r="${r}" class="${route===r?'on':''}">${r==='all'?'All':r}</button>`).join('')}
 function card(d){
- const o=open===d.id;
- return `<div class="card"><button class="top" data-o="${d.id}"><div><b>${esc(d.n)}</b><span class="tag">${esc(d.r)}</span><div class="mu sm">${esc(d.f)||'No funding listed'}</div></div><span class="mu">${o?'▾':'▸'} ${d.i.length}</span></button>`
- +(o?`<div class="body">${d.o?`<p class="mu sm">${esc(d.o)}</p>`:''}${d.i.map((x,j)=>`<div class="ln"><div><div>${esc(x.l)}</div><div class="mu sm">${x.t==='u'?'Unit price':'Fixed regimen'}</div></div><div class="pr">${fm(x.c)}</div><button class="sm-b" data-c="${d.id}|${j}">Calc</button></div>`).join('')}${d.u?`<p class="mu sm">Edited ${esc(d.u)}</p>`:''}<button class="pill o" data-e="${d.id}">Edit prices</button><button class="pill o" data-ff="${d.id}">Funding info</button></div>`:'')+`</div>`;
+ const o=open===d.id,sf=sfOf(d),isf=isSFd(d);
+ return `<div class="card"><button class="top" data-o="${d.id}"><div><b>${esc(d.n)}</b><span class="tag">${esc(d.r)}</span>${isf?'<span class="tag sf">SF</span>':''}<div class="mu sm">${esc(d.f)||'No funding listed'}</div></div><span class="mu">${o?'▾':'▸'} ${d.i.length}</span></button>`
+ +(o?`<div class="body">${d.o?`<p class="mu sm">${esc(d.o)}</p>`:''}${d.i.map((x,j)=>`<div class="ln"><div><div>${esc(x.l)}</div><div class="mu sm">${x.t==='u'?'Unit price':'Fixed regimen'}</div></div><div class="pr">${fm(x.c)}</div><button class="sm-b" data-c="${d.id}|${j}">Calc</button></div>`).join('')}${isf?sfPanel(d,sf):''}${d.u?`<p class="mu sm">Edited ${esc(d.u)}</p>`:''}<button class="pill o" data-e="${d.id}">Edit prices</button><button class="pill o" data-ff="${d.id}">Funding info</button></div>`:'')+`</div>`;
 }
 function rl(){
  const q=$('#q').value.trim().toLowerCase();
- const L=sorted().filter(d=>(route==='all'||d.r===route)&&(!q||(d.n+' '+d.f).toLowerCase().includes(q)));
- $('#list').innerHTML=L.length?L.map(card).join(''):'<p class="mu">No drugs match. Try another name, or add a new drug with the + Drug button.</p>';
+ const L=sorted().filter(d=>(route==='all'||(route==='SF'?isSFd(d):d.r===route))&&(!q||(d.n+' '+d.f+(route==='SF'?' '+sfOf(d).map(x=>x[0]+' '+x[1]).join(' ')+' '+(d.si||''):'')).toLowerCase().includes(q)));
+ const orph=route==='SF'?sfOrphans().filter(x=>!q||(x[0]+' '+x[1]).toLowerCase().includes(q)):[];
+ $('#list').innerHTML=(L.length||orph.length)?L.map(card).join('')+(orph.length?'<h3>Other SF drugs (no price in the list)</h3>'+orph.map(scard).join(''):''):'<p class="mu">No drugs match. Try another name, or add a new drug with the + Drug button.</p>';
 }
 /* calculator */
 function rc(){
@@ -239,9 +255,9 @@ function re(){
 }
 /* editor */
 function edit(id){
- if(id){W=JSON.parse(JSON.stringify(D.find(d=>d.id===id)));isNew=false}
- else{W={id:'d'+Date.now(),n:'',r:'po',f:'',o:'',i:[{l:'',c:0,t:'u'}]};isNew=true}
- rs();$('#sheet').hidden=false;
+ if(id){W=JSON.parse(JSON.stringify(D.find(d=>d.id===id)));isNew=false;if(W.sf===undefined)W.sf=isSFd(W)}
+ else{W={id:'d'+Date.now(),n:'',r:'po',f:'',o:'',i:[{l:'',c:0,t:'u'}],sf:false,si:''};isNew=true}
+ sfDirty=!!W.sh;rs();$('#sheet').hidden=false;
 }
 function rs(){
  $('#pn').innerHTML=`<h2>${isNew?'Add new drug':'Edit drug'}</h2>
@@ -249,6 +265,16 @@ function rs(){
 <div class="g2"><label>Route<select data-k="r">${['po','iv','sc'].map(r=>`<option ${W.r===r?'selected':''}>${r}</option>`).join('')}</select></label>
 <label>Funding<input data-k="f" value="${esc(W.f)}" placeholder="e.g. SF, capping"></label></div>
 <label>Note (optional)<input data-k="o" value="${esc(W.o)}"></label>
+<label>SF drug?<select data-k="sf"><option value="no" ${W.sf?'':'selected'}>No</option><option value="yes" ${W.sf?'selected':''}>Yes, SF drug</option></select></label>
+<div id="sfbox" ${W.sf?'':'hidden'}>
+<label>Combination (optional)<input data-k="sc" value="${esc(W.sc||'')}" placeholder="e.g. dexamethasone; lenalidomide"></label>
+<label>SF indications (free text)<textarea data-k="si" rows="6" placeholder="Example:&#10;Combination: Bortezomib&#10;With cyclophosphamide and dexamethasone: newly diagnosed AL amyloidosis&#10;Also need: age 18 or above&#10;Combination: Lenalidomide&#10;With dexamethasone for MM after 1 prior therapy">${esc(W.si||'')}</textarea></label>
+<button class="pill o" data-ac="1" style="margin-top:8px">+ Add combination</button>
+<div class="mu sm" style="margin-top:4px">For another combination, tap the button, type its name, then its indications on the lines below.</div>
+<div class="mu sm" style="margin-top:8px">Layout preview. Select words in it to make them bold or coloured.</div>
+<div class="tb"><button data-rc="bold"><b>B</b></button><button data-rc="insertUnorderedList">\u2022 List</button><button class="sw" data-rf="#e5484d" style="background:#e5484d" aria-label="Red text"></button><button class="sw" data-rf="#3b82f6" style="background:#3b82f6" aria-label="Blue text"></button><button class="sw" data-rf="#22a35b" style="background:#22a35b" aria-label="Green text"></button><button data-rh="#fff176" style="background:#fff176;color:#111">Mark</button><button data-rh="#b9f6ca" style="background:#b9f6ca;color:#111">Mark</button><button data-rc="removeFormat">Clear</button><button data-rb="1">Rebuild from text</button></div>
+<div id="sfed" class="ft ed sfp" contenteditable="true">${W.sh?clean(W.sh):sfGen(W)}</div>
+</div>
 <h3>Prices</h3><div class="mu sm">Unit = price per tab, vial or cap. Fixed = total for a set regimen or dose.</div>
 ${W.i.map((x,j)=>`<div class="er" style="margin-top:6px"><input data-j="${j}" data-k="l" value="${esc(x.l)}" placeholder="e.g. 100mg/tab"><input data-j="${j}" data-k="c" type="number" inputmode="decimal" value="${x.c}"><select data-j="${j}" data-k="t"><option value="u" ${x.t==='u'?'selected':''}>Unit</option><option value="r" ${x.t==='r'?'selected':''}>Fixed</option></select><button data-dx="${j}" aria-label="Remove row">✕</button></div>`).join('')}
 <button class="pill o" data-a="1" style="margin-top:6px">+ Add price row</button>
@@ -260,6 +286,7 @@ function arm(btn,txt,fn){
 }
 function save(){
  if(!W.n.trim()){alert('Enter a drug name first.');return}
+ const se=$('#sfed');if(se)W.sh=(W.sf&&sfDirty)?clean(se.innerHTML):'';
  W.n=W.n.trim();W.i=W.i.filter(x=>x.l.trim()||x.c);W.u=new Date().toISOString().slice(0,10);
  const k=D.findIndex(d=>d.id===W.id);if(k>=0)D[k]=W;else D.push(W);
  sv('dcl_v1',D);open=W.id;$('#sheet').hidden=true;rl();rc();
@@ -270,6 +297,7 @@ document.addEventListener('click',e=>{
  if(ds.v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===t));$('#v1').hidden=ds.v!=='v1';$('#v2').hidden=ds.v!=='v2';$('#v3').hidden=ds.v!=='v3';$('#q').hidden=$('#chips').hidden=$('#addb').hidden=ds.v!=='v1';scrollTo(0,0);return}
  if(ds.r){route=ds.r;chips();rl();return}
  if(ds.o){open=open===ds.o?null:ds.o;rl();return}
+ if(ds.sfo!==undefined){if(sfo.has(ds.sfo))sfo.delete(ds.sfo);else sfo.add(ds.sfo);rl();return}
  if(ds.e){edit(ds.e);return}
  if(ds.ff){const d=D.find(x=>x.id===ds.ff);$('#fq').value=d.n.split(' ')[0];fg='all';fchips();rfn();document.querySelector('nav [data-v="v3"]').click();return}
  if(ds.fg!==undefined){fg=ds.fg;fchips();rfn();return}
@@ -279,6 +307,7 @@ document.addEventListener('click',e=>{
  if(t.id==='xc'){$('#cs').hidden=true;return}
  if(t.id==='addc'){cedit();return}
  if(ds.ce){cedit(ds.ce);return}
+ if(t.id==='sfb'){if(LIVE&&!ready.dcl_f1){toast('Still connecting. Try again in a moment.');return}const n=sfAdd();toast(n?'Added '+n+' SF drug cards.':'The SF drug list is already complete.');return}
  if(t.id==='addf'){fedit();return}
  if(t.id==='frst'){t.dataset.id='frst';arm(t,'Tap again to confirm reset',()=>{F=fseed();sv('dcl_f1',F);fo=null;fchips();rfn();t.textContent='Reset funding to September 2026 info'});return}
  if(ds.c){const[id,j]=ds.c.split('|');$('#cd').value=id;ri();$('#ci').value=j;ru();document.querySelector('nav [data-v="v2"]').click();return}
@@ -288,6 +317,12 @@ document.addEventListener('click',e=>{
  if(t.id==='clr'){t.dataset.id='clr';arm(t,'Tap again to clear',()=>{E=[];sv('dcl_e1',E);re();t.textContent='Clear estimate'});return}
  if(t.id==='rst'){t.dataset.id='rst';arm(t,'Tap again to confirm reset',()=>{D=seed();sv('dcl_v1',D);open=null;rl();rc();t.textContent='Reset all to September 2026 list'});return}
  if(t.closest('#pn')){
+  if(ds.rc){rx(()=>document.execCommand(ds.rc));return}
+  if(ds.rf){rx(()=>document.execCommand('foreColor',false,ds.rf));return}
+  if(ds.rh){rx(()=>{if(!document.execCommand('hiliteColor',false,ds.rh))document.execCommand('backColor',false,ds.rh);document.execCommand('foreColor',false,'#111111')});return}
+  if(ds.ac){const ta=document.querySelector('#pn [data-k="si"]');ta.value=(ta.value.trim()?ta.value.replace(/\s*$/,'')+'\n':'')+'Combination: ';W.si=ta.value;ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);sfpv();return}
+  if(ds.rb){sfDirty=false;sfpv();return}
+  if(ds.ra){const e=$('#ed');e.innerHTML=fmt(e.innerText);return}
   if(ds.fs){fsave();return}
   if(ds.cs){csave();return}
   if(ds.cd){t.dataset.id='cdel';arm(t,'Tap again to delete',()=>{C=C.filter(c=>c.id!==W.id);sv('dcl_c1',C);$('#sheet').hidden=true;rcl()});return}
@@ -300,8 +335,8 @@ document.addEventListener('click',e=>{
  }
 });
 $('#pn').addEventListener('input',e=>{
- const k=e.target.dataset.k;if(!k)return;const j=e.target.dataset.j,v=e.target.value;
- if(j!==undefined)W.i[+j][k]=k==='c'?(parseFloat(v)||0):v;else W[k]=v;
+ if(e.target.id==='sfed'){sfDirty=true;return}const k=e.target.dataset.k;if(!k)return;const j=e.target.dataset.j,v=e.target.value;
+ if(j!==undefined)W.i[+j][k]=k==='c'?(parseFloat(v)||0):v;else if(k==='sf'){W.sf=v==='yes';$('#sfbox').hidden=!W.sf;sfpv()}else{W[k]=v;if(k==='si'||k==='sc')sfpv()}
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').hidden=true});
 $('#q').addEventListener('input',rl);
@@ -455,25 +490,30 @@ Patient informs the centre of the next cycle date; the centre arranges the exam.
 const fseed=()=>FSEED.map((s,i)=>({id:'f'+i,g:s[0],n:s[1],t:s[2]}));
 let F=ld('dcl_f1',null);if(!Array.isArray(F))F=fseed();
 let fg='all',fo=null;
-const groups=()=>[...new Set(F.map(f=>f.g))];
-function fchips(){$('#fc').innerHTML=['all',...groups()].map(x=>`<button data-fg="${esc(x)}" class="${fg===x?'on':''}">${x==='all'?'All':esc(x)}</button>`).join('')}
+const groups=()=>[...new Set(F.map(f=>f.g))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+function fchips(){$('#fc').innerHTML=['all',...groups()].map(x=>`<button data-fg="${esc(x)}" class="${fg===x?'on':''}">${x==='all'?'All':x==='SF'?'SF drugs':esc(x)}</button>`).join('')}
 function rfn(){
  const q=$('#fq').value.trim().toLowerCase();
- const L=F.filter(f=>(fg==='all'||f.g===fg)&&(!q||(f.g+' '+f.n+' '+f.t).toLowerCase().includes(q)));
- $('#fl').innerHTML=L.length?L.map(f=>{const o=fo===f.id;return `<div class="card"><button class="top" data-fo="${f.id}"><div><b>${esc(f.n)}</b><span class="tag">${esc(f.g)}</span></div><span class="mu">${o?'▾':'▸'}</span></button>`+(o?`<div class="body"><div class="ft">${fmt(f.t)}</div><button class="pill o" data-fe="${f.id}">Edit</button></div>`:'')+`</div>`}).join(''):'<p class="mu">No funding info found. Add one with the + Info button.</p>';
+ const L=F.filter(f=>(fg==='all'?(q!==''||f.g!=='SF'):f.g===fg)&&(!q||(f.g+' '+f.n+' '+f.t).toLowerCase().includes(q))).sort((a,b)=>a.n.localeCompare(b.n,undefined,{sensitivity:'base'}));
+ $('#fl').innerHTML=L.length?L.map(f=>{const o=fo===f.id;return `<div class="card"><button class="top" data-fo="${f.id}"><div><b>${esc(f.n)}</b><span class="tag">${esc(f.g)}</span></div><span class="mu">${o?'▾':'▸'}</span></button>`+(o?`<div class="body"><div class="ft">${f.h?clean(f.h):fmt(f.t)}</div><button class="pill o" data-fe="${f.id}">Edit</button></div>`:'')+`</div>`}).join(''):'<p class="mu">No funding info found. Add one with the + Info button.</p>';
 }
 function fedit(id){
- W=id?{...F.find(f=>f.id===id)}:{id:'f'+Date.now(),g:fg==='all'?'':fg,n:'',t:''};isNew=!id;
+ W=id?{...F.find(f=>f.id===id)}:{id:'f'+Date.now(),g:fg==='all'?'':fg,n:'',t:''};isNew=!id;SR=null;if(!W.g)W.g=groups()[0]||'';
  $('#pn').innerHTML=`<h2>${isNew?'Add funding info':'Edit funding info'}</h2>
-<label>Program or fund<input data-k="g" list="gl" value="${esc(W.g)}" placeholder="e.g. SJS"></label><datalist id="gl">${groups().map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+${catField(W.g,groups())}
 <label>Title (drug or topic)<input data-k="n" value="${esc(W.n)}" placeholder="e.g. Daratumumab"></label>
-<label>Details (free text)<textarea data-k="t" rows="12">${esc(W.t)}</textarea></label>
+<label>Details</label>
+<div class="tb"><button data-rc="bold"><b>B</b></button><button data-rc="insertUnorderedList">\u2022 List</button><button class="sw" data-rf="#e5484d" style="background:#e5484d" aria-label="Red text"></button><button class="sw" data-rf="#3b82f6" style="background:#3b82f6" aria-label="Blue text"></button><button class="sw" data-rf="#22a35b" style="background:#22a35b" aria-label="Green text"></button><button data-rh="#fff176" style="background:#fff176;color:#111">Mark</button><button data-rh="#b9f6ca" style="background:#b9f6ca;color:#111">Mark</button><button data-rc="removeFormat">Clear</button><button data-ra="1">Auto-organise</button></div>
+<div id="ed" class="ft ed" contenteditable="true">${W.h?clean(W.h):fmt(W.t)}</div>
+<p class="mu sm">Type or paste free text, then tap Auto-organise to tidy it. Select words to make them bold, coloured or highlighted.</p>
 <div class="acts"><button class="pill" data-fs="1">Save</button><button class="pill o" data-z="1">Cancel</button>${isNew?'':'<button class="pill d" data-fd="1">Delete</button>'}</div>`;
  $('#sheet').hidden=false;
 }
 function fsave(){
  if(!W.n.trim()){document.querySelector('#pn [data-k="n"]').focus();return}
  W.g=W.g.trim()||'Other';W.n=W.n.trim();
+ const ed=$('#ed');
+ if(ed){const raw=!ed.querySelector('.kv,.ln2,.sub,h4,ul,ol,b,strong,i,em,u,mark,span');W.h=clean(raw?fmt(ed.innerText):ed.innerHTML);W.t=ed.innerText.trim()}
  const k=F.findIndex(f=>f.id===W.id);if(k>=0)F[k]=W;else F.push(W);
  sv('dcl_f1',F);fo=W.id;fg='all';$('#sheet').hidden=true;fchips();rfn();
 }
@@ -482,6 +522,7 @@ function fmt(t){
  const cl=()=>{if(ul){h+='</ul>';ul=false}};
  t.split('\n').forEach((raw,i)=>{
   const s=raw.trim();if(!s)return;
+  if(s.slice(0,3)==='## '){cl();h+='<div class="blk">'+esc(s.slice(3))+'</div>';return}
   if(s[0]==='•'){if(!ul){h+='<ul>';ul=true}h+='<li>'+esc(s.slice(1).trim())+'</li>';return}
   cl();
   if(/[\u4e00-\u9fff]/.test(s)&&s.length<40&&i<2){h+='<div class="sub">'+esc(s)+'</div>';return}
@@ -511,11 +552,11 @@ function rcl(){
  $('#cl').innerHTML=L.length?gs.map(g=>{const r=L.filter(c=>c.g===g);return r.length?`<h3>${esc(g)}</h3><div class="card" style="padding:0 14px">${r.map(c=>`<div class="ln"><div><b>${esc(c.n)}</b>${c.o?`<div class="mu sm">${esc(c.o)}</div>`:''}</div><div class="pr">${esc(c.e)}</div><button class="sm-b" data-ce="${c.id}">Edit</button></div>`).join('')}</div>`:''}).join(''):'<p class="mu">No contacts match. Add one with the + Contact button.</p>';
 }
 function cedit(id){
- W=id?{...C.find(c=>c.id===id)}:{id:'c'+Date.now(),n:'',e:'',g:'',o:''};isNew=!id;
+ W=id?{...C.find(c=>c.id===id)}:{id:'c'+Date.now(),n:'',e:'',g:'',o:''};isNew=!id;if(!W.g)W.g=[...new Set(C.map(c=>c.g))][0]||'';
  $('#pn').innerHTML=`<h2>${isNew?'Add contact':'Edit contact'}</h2>
 <label>Name<input data-k="n" value="${esc(W.n)}"></label>
 <label>DECT / extension (use / between two numbers)<input data-k="e" inputmode="tel" value="${esc(W.e)}"></label>
-<label>Group<input data-k="g" list="cg" value="${esc(W.g)}" placeholder="e.g. Doctors"></label><datalist id="cg">${[...new Set(C.map(c=>c.g))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+${catField(W.g,[...new Set(C.map(c=>c.g))])}
 <label>Note (optional)<input data-k="o" value="${esc(W.o)}"></label>
 <div class="acts"><button class="pill" data-cs="1">Save</button><button class="pill o" data-z="1">Cancel</button>${isNew?'':'<button class="pill d" data-cd="1">Delete</button>'}</div>`;
  $('#sheet').hidden=false;
@@ -525,6 +566,161 @@ function csave(){
  W.n=W.n.trim();W.g=W.g.trim()||'Other';
  const k=C.findIndex(c=>c.id===W.id);if(k>=0)C[k]=W;else C.push(W);
  sv('dcl_c1',C);$('#sheet').hidden=true;rcl();
+}
+const OKT={B:1,STRONG:1,I:1,EM:1,U:1,MARK:1,SPAN:1,DIV:1,P:1,BR:1,UL:1,OL:1,LI:1,H4:1};
+function clean(html){
+ const d=new DOMParser().parseFromString('<body><div>'+html+'</div></body>','text/html').body.firstChild;
+ (function w(n){
+  [...n.childNodes].forEach(c=>{
+   if(c.nodeType===3)return;
+   if(c.nodeType!==1||/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META|SVG|MATH)$/.test(c.tagName)){c.remove();return}
+   w(c);
+   if(!OKT[c.tagName]){while(c.firstChild)n.insertBefore(c.firstChild,c);c.remove();return}
+   [...c.attributes].forEach(a=>{
+    if(a.name==='class'){const k=a.value.split(' ').filter(x=>/^(kv|ln2|sub|blk)$/.test(x)).join(' ');if(k)c.setAttribute('class',k);else c.removeAttribute('class')}
+    else if(a.name==='style'){const v=a.value.split(';').map(x=>x.split(':')).filter(p=>p.length===2&&/^(color|background-color|font-weight|font-style|text-decoration|text-decoration-line)$/.test(p[0].trim())&&/^[#a-z0-9(),.% -]+$/i.test(p[1].trim())&&!/url|expression|javascript/i.test(p[1])).map(p=>p[0].trim()+':'+p[1].trim()).join(';');if(v)c.setAttribute('style',v);else c.removeAttribute('style')}
+    else c.removeAttribute(a.name);
+   });
+  });
+ })(d);
+ return d.innerHTML;
+}
+function catField(cur,list){
+ const nw=!cur||!list.includes(cur);
+ return `<label>Category<select id="cgs">${list.map(g=>`<option value="${esc(g)}" ${g===cur?'selected':''}>${esc(g)}</option>`).join('')}<option value="__new" ${nw?'selected':''}>+ New category\u2026</option></select></label><input id="cgn" data-k="g" placeholder="New category name" value="${nw?esc(cur):''}" ${nw?'':'hidden'}>`;
+}
+let SR=null;
+document.addEventListener('selectionchange',()=>{const e=$('#ed')||$('#sfed'),s=getSelection();if(e&&s.rangeCount&&e.contains(s.anchorNode))SR=s.getRangeAt(0).cloneRange()});
+function rx(fn){const e=$('#ed')||$('#sfed');if(!e)return;e.focus();if(SR){const s=getSelection();s.removeAllRanges();s.addRange(SR)}document.execCommand('styleWithCSS',false,true);fn()}
+$('#pn').addEventListener('change',e=>{
+ if(e.target.id!=='cgs')return;const n=$('#cgn');
+ if(e.target.value==='__new'){n.hidden=false;n.value='';W.g='';n.focus()}else{n.hidden=true;W.g=e.target.value}
+});
+const IND='Indications:',AN='Also needs:',MM='Plus any one of: CRAB complications (hypercalcaemia, renal impairment, anaemia, new bone lesions or fractures); rapid rise in paraprotein; significant rise in paraprotein; a complication from myeloma progression judged by the haematologist or oncologist';
+const J=(...a)=>a.join('\n');
+const PNH='PNH, meeting all inclusion criteria in the prevailing clinical guidelines';
+const SFD=[
+['Acalabrutinib',J(IND,'• Previously untreated CLL with unmutated IGHV (monotherapy)','• R/R CLL with del17p, after ≥1 prior therapy (monotherapy)','• R/R CLL without del17p or TP53 mutation, unsuitable for chemoimmunotherapy, after ≥1 prior therapy (monotherapy)','• R/R mantle cell lymphoma (MCL), after ≥1 prior therapy')],
+['Asciminib',J(IND,'• Ph+ CML in chronic phase, previously treated with ≥2 TKIs, no known T315I mutation','• Ph+ CML in chronic phase with T315I mutation')],
+['Azacitidine (oral)',J(IND,'• Continued treatment of AML in first CR/CRi after intensive induction, when unable to complete intensive curative therapy',AN,'• Newly diagnosed adult AML','• Not a candidate for HSCT (including those who choose not to proceed)')],
+['Belumosudil',J(IND,'• Chronic GVHD in adults and patients aged ≥12 years, after failure of ≥2 prior systemic treatments')],
+['Bortezomib',J(IND,'• Frontline induction for younger MM (≤65 years) eligible for transplant, before autologous transplant','• Salvage for transplant-ineligible elderly MM not previously treated with upfront bortezomib, or relapse/progression after ≥1 prior therapy (usually thalidomide, MP or MP/thalidomide)','• Combine with dexamethasone, an alkylator (melphalan or cyclophosphamide) or thalidomide, for example VMP','• Upfront with a corticosteroid plus melphalan (VMP), or cyclophosphamide if significant renal impairment: newly diagnosed symptomatic MM, ineligible for high-dose chemotherapy')],
+['Brentuximab vedotin',J(IND,'• Untreated CD30+ Stage III Hodgkin lymphoma (HL), with AVD','• Untreated CD30+ Stage IV HL, with AVD','• CD30+ cutaneous T-cell lymphoma (CTCL) after ≥1 prior systemic therapy: mycosis fungoides stage IIB or above, primary cutaneous ALCL or Sézary syndrome','• R/R CD30+ HL: after ASCT, or after ≥2 prior therapies when ASCT or multi-agent chemotherapy is not an option','• R/R systemic ALCL, relapsed from one prior therapy','• Untreated systemic ALCL, with CHP')],
+['Carfilzomib',J(IND,'• With dexamethasone for MM after ≥1 prior therapy (age ≥18)',MM)],
+['Daratumumab and Bortezomib',J(IND,'• With cyclophosphamide and dexamethasone: newly diagnosed systemic AL amyloidosis with ≥1 affected organ and measurable haematologic disease','• With thalidomide and dexamethasone: newly diagnosed MM, eligible for autologous stem cell transplant')],
+['Daratumumab and Lenalidomide',J(IND,'• With dexamethasone for MM, relapsing or progressive after failing ≥1 prior therapy (age ≥18)',MM)],
+['Eculizumab',J(IND,'• '+PNH)],
+['Elranatamab',J(IND,'• Monotherapy for adult R/R MM after ≥3 prior therapies (immunomodulatory agent, proteasome inhibitor, anti-CD38 antibody), with progression on the last therapy',AN,'• Creatinine clearance ≥30 mL/min (Cockcroft-Gault)','• ANC ≥1,000/mm³, Hb ≥8.0 g/dL, platelets ≥25,000/mm³',MM)],
+['Eltrombopag',J(IND,'• Severe aplastic anaemia (SAA), with standard immunosuppressive therapy first-line, age ≥2 years','• Severe ITP after splenectomy, refractory or intolerant to corticosteroid: platelets persistently <20×10⁹/L, or 20–30×10⁹/L with significant bleeding','• Second-line for severe ITP without splenectomy, refractory or intolerant to corticosteroid, when splenectomy is contraindicated (high surgical risk assessed by hepatobiliary surgeon and anaesthetist, or age under 5): same platelet criteria','Note: thrombocytopenia alone is not a reason for contraindication to splenectomy.')],
+['Gemtuzumab Ozogamicin',J(IND,'• With daunorubicin and cytarabine: previously untreated de novo CD33+ AML, age ≥15, except APL',AN,'• Favourable, intermediate or unsuccessful (failed) cytogenetic profile')],
+['Gilteritinib',J(IND,'• Monotherapy for adult R/R AML with FLT3 mutation')],
+['Glofitamab and Obinutuzumab',J(IND,'• R/R DLBCL NOS, or LBCL arising from follicular lymphoma, after ≥2 lines of systemic therapy',AN,'• Age ≥18, histologically confirmed','• ≥2 prior lines including ≥1 anti-CD20 regimen and ≥1 anthracycline regimen','• Not eligible for auto-HSCT, or relapsed after auto-HSCT','• ECOG 0 or 1')],
+['Ibrutinib',J(IND,'• Waldenström’s macroglobulinaemia (WM) with MYD88 mutation after ≥1 prior therapy, single agent or with rituximab','• Untreated CLL without del17p/TP53 and any of: CIRS >6, CrCl <70 mL/min, or unsuitable for full-dose fludarabine or bendamustine (monotherapy)','• Untreated CLL with del17p (monotherapy)','• R/R CLL without del17p or TP53 mutation, unsuitable for chemoimmunotherapy, after ≥1 prior line (monotherapy)','• R/R CLL with del17p or TP53 mutation, after ≥1 prior line','• R/R MCL, after failing ≥1 prior line')],
+['Inotuzumab Ozogamicin',J(IND,'• Monotherapy for transplant-eligible adults with R/R CD22+ B-ALL: Ph negative, or Ph positive after failing ≥1 TKI')],
+['Iptacopan',J(IND,'• '+PNH)],
+['Isatuximab and Pomalidomide',J(IND,'• With dexamethasone for R/R MM after ≥2 prior therapies including lenalidomide and a proteasome inhibitor, with progression on the last therapy',MM)],
+['Ixazomib and Lenalidomide',J(IND,'• With dexamethasone for MM, relapsing or progressive after failing ≥1 prior therapy',MM)],
+['Lenalidomide',J(IND,'• Maintenance monotherapy after autologous stem cell transplant for newly diagnosed MM','• With dexamethasone: previously untreated, newly diagnosed symptomatic MM not eligible for transplant (ineligible for high-dose chemotherapy)','• Relapsed or progressive MM after failing ≥1 prior therapy',MM)],
+['Lenalidomide and Bortezomib',J(IND,'• With dexamethasone: previously untreated, newly diagnosed symptomatic MM not eligible for transplant (ineligible for high-dose chemotherapy and autologous transplant)')],
+['Lenalidomide and Rituximab',J(IND,'• Previously treated follicular lymphoma (grade 1–3a)',AN,'• Age ≥18, relapsed or refractory FL','• ≥1 prior systemic therapy and ≥2 previous doses of rituximab','• Not rituximab-refractory')],
+['Letermovir',J(IND,'• CMV prophylaxis in adult CMV-seropositive allogeneic HSCT recipients who cannot tolerate, or are contraindicated to, ganciclovir, valganciclovir or foscarnet',AN,'• Age ≥18, requires allogeneic HSCT, CMV-specific antibodies confirmed','• Start within 28 days after the transplant')],
+['Luspatercept',J(IND,'• Transfusion-dependent anaemia in beta-thalassaemia: regular transfusions of 6–20 packed red cell units within 24 weeks before application, with no transfusion-free period >35 days in that time','• Transfusion-dependent anaemia in very low, low or intermediate-risk MDS (IPSS-R) with ring sideroblasts, with unsatisfactory response to or ineligible for erythropoietin-based therapy: ≥4 red cell units in the 16 weeks before application')],
+['Mepolizumab',J(IND,'• Add-on for inadequately controlled hypereosinophilic syndrome (HES) without an identifiable non-haematologic secondary cause',AN,'• Uncontrolled idiopathic HES with ≥2 flares in the past 12 months','• Blood eosinophils ≥1000 cells/µL','• Stable background HES therapy (immunosuppressive and/or cytotoxic)')],
+['Midostaurin',J(IND,'• Monotherapy: aggressive systemic mastocytosis (ASM), SM with associated haematological neoplasm (SM-AHN), or mast cell leukaemia','• With daunorubicin and cytarabine induction and high-dose cytarabine consolidation, then midostaurin maintenance after complete response: newly diagnosed FLT3-mutation-positive AML, fit for intensive chemotherapy')],
+['Momelotinib',J(IND,'• Disease-related splenomegaly or symptoms in adults with moderate to severe anaemia who have primary, post-PV or post-ET myelofibrosis, JAK inhibitor naïve or previously treated with ruxolitinib')],
+['Nilotinib',J(IND,'• CML resistant or intolerant to dasatinib (Ph or BCR/ABL positive)','• CML resistant or intolerant to imatinib','• Newly diagnosed Ph or BCR/ABL positive CML')],
+['Obinutuzumab',J(IND,'• With bendamustine, then obinutuzumab maintenance: follicular lymphoma (FL) not responding to, or progressing during or within 6 months after, a rituximab-containing regimen','• With chlorambucil: previously untreated CLL with comorbidities making full-dose fludarabine or bendamustine unsuitable','• With chemotherapy (bendamustine, CHOP or CVP), then obinutuzumab maintenance: previously untreated advanced FL')],
+['Pembrolizumab',J(IND,'• Monotherapy for R/R classical Hodgkin lymphoma after failing ASCT and brentuximab vedotin (BV), or transplant-ineligible and failed BV')],
+['Plerixafor',J(IND,'• With G-CSF for stem cell remobilisation in MM or NHL needing autologous transplant, after failed collection (yield <2.0×10⁶ CD34+ cells/kg)','• Pre-emptive with G-CSF in MM or NHL needing autologous transplant when adequate collection is unlikely: peripheral blood CD34+ ≤10/µL (after WBC ≥2×10⁹/L or ≥4 days of G-CSF), or day 1 harvest yield <1×10⁶ CD34+/kg','Note: confirm the criteria by laboratory test. Cancel the Samaritan Fund application immediately if they are not met.')],
+['Polatuzumab Vedotin and Rituximab',J(IND,'• With cyclophosphamide, doxorubicin and prednisone/prednisolone (R-CHP): previously untreated DLBCL with IPI score 3–5')],
+['Polatuzumab Vedotin, Rituximab and Bendamustine',J(IND,'• R/R DLBCL, not candidates for haematopoietic stem cell transplant')],
+['Pomalidomide',J(IND,'• With dexamethasone: relapsed or progressive MM after failing ≥2 prior therapies including both lenalidomide and bortezomib',MM)],
+['Ponatinib',J(IND,'• CML with T315I mutation, or after failure of or intolerance to other TKIs (imatinib, nilotinib, dasatinib)','• Ph+ ALL with T315I mutation, or after failure of or intolerance to other TKIs')],
+['Ravulizumab',J(IND,'• '+PNH)],
+['Rituximab (Haematology)',J(IND,'• Maintenance monotherapy for relapsed stage III or IV follicular NHL in remission after chemotherapy with or without rituximab','• Previously untreated or R/R CLL, with chemotherapy (fludarabine-cyclophosphamide or bendamustine)')],
+['Rituximab (Oncology)',J(IND,'• CD20+ DLBCL: previously untreated adults, with chemotherapy','• CD20+ stage 3 or 4 follicular B-cell NHL: previously untreated symptomatic patients, with chemotherapy','• CD20+ stage 3 or 4 follicular B-cell NHL: salvage for relapsed or refractory patients, with chemotherapy')],
+['Ruxolitinib',J(IND,'• Splenomegaly or symptoms in adults with intermediate-2 or high-risk primary, post-PV or post-ET myelofibrosis','• Acute or chronic GVHD in patients aged ≥12 years with inadequate response to corticosteroids or other systemic therapies')],
+['Selinexor',J(IND,'• With dexamethasone for adult R/R MM after ≥4 prior therapies, refractory to ≥2 proteasome inhibitors, ≥2 immunomodulatory agents and an anti-CD38 antibody, with progression on the last therapy',AN,'• Age ≥18, relapsing/refractory MM per IMWG','• Creatinine clearance ≥20 mL/min (Cockcroft-Gault)','• ANC ≥1,000/mm³, Hb ≥8.5 g/dL, platelets ≥75,000/mm³ (≥50,000/mm³ if ≥50% of marrow nucleated cells are plasma cells)',MM)],
+['Siltuximab',J(IND,'• Multicentric Castleman’s disease (MCD) in adults who are HIV negative and HHV-8 negative (idiopathic MCD, per the latest international consensus diagnostic criteria)')],
+['Venetoclax and Azacitidine',J(IND,'• Newly diagnosed AML in adults aged ≥75 years, or with comorbidities that preclude intensive induction chemotherapy')],
+['Venetoclax and Rituximab',J(IND,'• CLL refractory to ≥1 prior line of therapy, one of which must be a BTK inhibitor unless the patient is intolerant to or unsuitable for a BTK inhibitor',AN,'• Age ≥18, relapsed or refractory CLL')],
+['Zanubrutinib',J(IND,'• Untreated CLL with del17p or TP53 mutation (monotherapy)','• Untreated CLL with unmutated IGHV (monotherapy)','• Untreated CLL without del17p/TP53 and any of: CIRS >6, CrCl <70 mL/min, or unsuitable for full-dose fludarabine or bendamustine','• R/R CLL without del17p or TP53 mutation, unsuitable for chemoimmunotherapy, after ≥1 prior line','• R/R CLL with del17p or TP53 mutation, after ≥1 prior line','• WM, first line, unsuitable for chemo-immunotherapy','• WM after ≥1 prior therapy','• R/R marginal zone lymphoma (MZL) after ≥1 anti-CD20-based therapy',AN,'• Age ≥18','• Measurable disease on imaging (≥1 nodal lesion >1.5 cm longest diameter and/or ≥1 extranodal lesion >1.0 cm)')]
+];
+function sfFormat(t,c,dn){
+ const SEC={indication:'Indications',indications:'Indications','also need':'Also needs','also needs':'Also needs',need:'Also needs',needs:'Also needs',requirement:'Also needs',requirements:'Also needs',condition:'Also needs',conditions:'Also needs',criteria:'Also needs',note:'Note',notes:'Note'};
+ const NEED=/^(age\b|aged\b|creatinine|crcl|anc\b|hb\b|haemoglobin|hemoglobin|platelet|ecog|must\b|require|not eligible|ineligible|measurable|confirmed|stable|previously (received|treated)|prior\b|\u2265)/i;
+ const CMB=/^(in combination with|combined with|combination with|with|plus)\s+(.+?)(?:\s+(?:for|in|to|after|as|who|when)\s|[:,;.]|$)/i;
+ const blocks=[{n:'',L:[]}];
+ String(t||'').replace(/\r/g,'').replace(/\s*[\u25cf\u2022\u25aa]\s*/g,'\n').replace(/\b(e\.g|i\.e|vs)\./gi,'$1\u00a7').replace(/([a-z0-9)])\.\s+(?=[A-Z])/g,'$1.\n').split('\n').forEach(raw=>{
+  const s=raw.replace(/\u00a7/g,'.').trim().replace(/^[-\u2013*]\s+/,'').replace(/^\(?\d+[\).]\s+/,'');
+  if(!s)return;
+  const h=s.match(/^(?:combinations?|combo)\s*[:\-\u2013]\s*(.*)$/i);
+  if(h){const n=h[1].trim();if(n)blocks.push({n,L:[]});return}
+  blocks[blocks.length-1].L.push(s);
+ });
+ const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+ const sec=L=>{const o={Indications:[],'Also needs':[],Note:[]};let cur=null;
+  L.forEach(s=>{
+   const m=s.match(/^(indications?|also needs?|needs?|requirements?|conditions?|criteria|notes?)\s*(?::\s*(.*))?$/i);
+   if(m){cur=SEC[m[1].toLowerCase()];s=(m[2]||'').trim();if(!s)return}
+   const k=cur||(NEED.test(cap(s))?'Also needs':'Indications');
+   (k==='Also needs'?s.split(/;\s+/):[s]).forEach(x=>{if(x.trim())o[k].push(cap(x.trim()))});
+  });return o};
+ const named=blocks.slice(1).filter(b=>b.L.length),extras=blocks.slice(1).filter(b=>!b.L.length).map(b=>b.n);
+ const o0=sec(blocks[0].L);
+ let cb=[];
+ if(c&&String(c).trim())cb=String(c).split(/[;\n]+/).map(x=>x.trim()).filter(Boolean);
+ else if(extras.length)cb=extras;
+ else if(!named.length){const d=[];blocks[0].L.forEach(s=>{const m=s.match(CMB);if(m)d.push(m[2].trim().replace(/[.,;]$/,''))});cb=[...new Set(d)]}
+ const L=[];
+ if(o0.Indications.length)L.push('Indications:',...o0.Indications.map(x=>'\u2022 '+x));
+ if(cb.length)L.push('Combination: '+cb.join('; '));
+ if(o0['Also needs'].length)L.push('Also needs:',...o0['Also needs'].map(x=>'\u2022 '+x));
+ o0.Note.forEach(x=>L.push('Note: '+x));
+ named.forEach(b=>{
+  const o=sec(b.L),t2=(dn&&!b.n.toLowerCase().startsWith(String(dn).toLowerCase()))?dn+' + '+b.n:b.n;
+  L.push('## '+t2);
+  if(o.Indications.length)L.push('Indications:',...o.Indications.map(x=>'\u2022 '+x));
+  if(o['Also needs'].length)L.push('Also needs:',...o['Also needs'].map(x=>'\u2022 '+x));
+  o.Note.forEach(x=>L.push('Note: '+x));
+ });
+ return L.join('\n');
+}
+const sfGen=w=>((w.si||'').trim()||(w.sc||'').trim())?fmt(sfFormat(w.si,w.sc,w.n)):'';
+let sfDirty=false;
+function sfpv(){const p=$('#sfed');if(p&&!sfDirty)p.innerHTML=sfGen(W)}
+const sfo=new Set();
+function sfOf(d){
+ const k=d.n.toLowerCase().replace(/\s*\((po|sc|iv)\)/,'').trim();
+ if(k.length<5)return [];
+ if(k==='bendamustine')return [];
+ if(k==='rituximab')return SFD.filter(x=>x[0].toLowerCase().startsWith('rituximab'));
+ return SFD.filter(x=>{const n=x[0].toLowerCase();
+  if(k==='azacitidine')return d.r==='po'?n.includes('(oral)'):(n.includes('azacitidine')&&!n.includes('(oral)'));
+  return n.includes(k)});
+}
+const isSFd=d=>d.sf!==undefined?d.sf:(sfOf(d).length>0||/\bSF\b/.test(d.f));
+const sfOrphans=()=>SFD.filter(x=>!D.some(d=>isSFd(d)&&sfOf(d).includes(x)));
+function sfPanel(d,sf){
+ const cu=((d.si||'').trim()||(d.sc||'').trim()||d.sh)?(d.sh?clean(d.sh):sfGen(d)):'';
+ if(!sf.length&&!cu)return '<div class="sfp"><b>SF</b><div class="mu sm">Marked SF. No indication details added yet. Tap Edit prices to add them.</div></div>';
+ return '<div class="sfp"><b>SF indications</b>'+sf.map(x=>{const k=d.id+'|'+x[0],op=sf.length===1||sfo.has(k);return '<button class="sfh" data-sfo="'+esc(k)+'"><span>'+esc(x[0])+'</span><span>'+(sf.length>1?(op?'\u25be':'\u25b8'):'')+'</span></button>'+(op?'<div class="ft">'+fmt(x[1])+'</div>':'')}).join('')+(cu?'<div class="sfh1">'+(sf.length?'Added by you':'Indications')+'</div><div class="ft">'+cu+'</div>':'')+'</div>';
+}
+function scard(x){const k='sf:'+x[0],o=open===k;return '<div class="card"><button class="top" data-o="'+esc(k)+'"><div><b>'+esc(x[0])+'</b><span class="tag sf">SF</span></div><span class="mu">'+(o?'\u25be':'\u25b8')+'</span></button>'+(o?'<div class="body"><div class="ft">'+fmt(x[1])+'</div></div>':'')+'</div>'}
+function sfAdd(){
+ let n=0;F=F.filter(f=>f.id!=='sf1');
+ SFD.forEach(x=>{const id='sf-'+x[0].toLowerCase().replace(/[^a-z0-9]+/g,'-');if(!F.some(f=>f.id===id)){F.push({id,g:'SF',n:x[0],t:x[1]});n++}});
+ sv('dcl_f1',F);refresh();return n;
+}
+let sfDone=false;
+function sfSeed(){
+ if(sfDone||!DB||!ready.dcl_f1)return;sfDone=true;
+ DB.ref('meta/sf2').once('value').then(s=>{
+  if(s.val())return;
+  F=F.filter(f=>f.id!=='sf1');
+  SFD.forEach(x=>{const id='sf-'+x[0].toLowerCase().replace(/[^a-z0-9]+/g,'-');if(!F.some(f=>f.id===id))F.push({id,g:'SF',n:x[0],t:x[1]})});
+  sv('dcl_f1',F);DB.ref('meta/sf2').set(true);refresh();
+ });
 }
 function norm(){D.forEach(d=>{d.i=d.i||[];d.f=d.f||'';d.o=d.o||'';d.r=d.r||'po'});F.forEach(f=>{f.g=f.g||'Other';f.t=f.t||'';f.n=f.n||''});C.forEach(c=>{c.e=c.e||'';c.o=c.o||'';c.g=c.g||'Other';c.n=c.n||''})}
 function refresh(){norm();rl();if(!$('#v2').hidden===false)rc();rfn();fchips();rcl()}
